@@ -6,17 +6,45 @@
 <title>Ayam Penyet Mbak Mumun · Pesan Antar</title>
 <meta name="description" content="Pesan ayam penyet Mbak Mumun langsung dari HP, lalu pantau status pesananmu.">
 <meta name="theme-color" content="#6d0710">
+<script>
+(function(){
+  var h = location.hash.replace(/^#\/?/, "").trim().toLowerCase();
+  var q = new URLSearchParams(location.search);
+  var pth = location.pathname.replace(/\/+$/, "").toLowerCase();
+  var p = "pelanggan";
+  if (h === "dapur" || h === "driver" || h === "pelanggan") {
+    p = h;
+  } else if (pth === "/dapur") {
+    p = "dapur";
+  } else if (pth === "/driver") {
+    p = "driver";
+  } else {
+    var role = (q.get("page") || q.get("halaman") || q.get("mode") || q.get("role") || "").trim().toLowerCase();
+    var staf = (q.get("staf") || "").trim().toLowerCase();
+    if (role === "driver" || staf === "driver" || q.has("driver")) p = "driver";
+    else if (role === "dapur" || staf === "dapur" || q.has("dapur") || ["1", "true", "ya"].indexOf(staf) >= 0) p = "dapur";
+  }
+  window.__PAGE = p;
+  document.documentElement.dataset.page = p;
+  if (p === "dapur" || p === "driver") {
+    var m = document.createElement("meta");
+    m.name = "robots";
+    m.content = "noindex,nofollow";
+    document.head.appendChild(m);
+    document.title = (p === "dapur" ? "Dapur" : "Driver") + " · Ayam Penyet Mbak Mumun";
+  }
+})();
+</script>
 <link rel="icon" type="image/jpeg" href="data:image/jpeg;base64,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">
 <link rel="apple-touch-icon" href="data:image/jpeg;base64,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">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Lora:ital,wght@1,700&family=Nunito:wght@400;700;800&family=Titan+One&display=swap">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root{--bg:#a50c2b;--bg-deep:#8b0822;--red:#a90c15;--red-d:#6d0710;--red-txt:#a90c15;--maroon:#850808;--orange:#ea7530;--gold:#f3b044;--gold-hi:#f6b54b;--paper:#fff5e8;--card:#fffcf7;--ink:#2a0c09;--line:#2a0c09;--dash:#e49762;--muted:#7a4033;--ok:#2f9e44;--blue:#1c7ed6;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#3d0510;--bg-deep:#28030a;--red:#c41c27;--red-d:#59060d;--red-txt:#f6b54b;--maroon:#5c070c;--orange:#ea7530;--gold:#f3b044;--gold-hi:#f6b54b;--paper:#2c1010;--card:#210b0b;--ink:#fbeee2;--line:#ea7530;--dash:#8c4730;--muted:#dfb09e;--ok:#37b24d;--blue:#339af0;color-scheme:dark}}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 [hidden]{display:none!important}
+html[data-page="pelanggan"] #staffPage,html[data-page="dapur"] #pelangganPage,html[data-page="driver"] #pelangganPage{display:none!important}
 body{margin:0;min-height:100%;color:var(--ink);font:16px/1.45 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background-color:var(--bg);background-image:radial-gradient(circle at 88% 6%,rgba(234,117,48,.26),transparent 40%),radial-gradient(circle at 8% 14%,rgba(243,176,68,.16),transparent 34%),radial-gradient(rgba(243,176,68,.12) 1.5px,transparent 1.5px),linear-gradient(180deg,var(--bg) 0%,var(--bg-deep) 100%);background-size:auto,auto,18px 18px,auto;background-attachment:scroll}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--red-d)}
 .wrap{max-width:560px;margin:0 auto;padding:12px}
@@ -82,6 +110,23 @@ button.qb.minus{background:var(--card);color:var(--red-txt);box-shadow:inset 0 0
 .map-info{margin:8px 0 0;padding:9px 11px;border-radius:10px;border:2px solid var(--line);font-size:13px;font-weight:700;background:var(--card);color:var(--ink);line-height:1.35}
 .map-info.ok{background:#d3f9d8;color:#1b4332;border-color:#2b8a3e}
 .map-info.err{background:#ffe3e3;color:#8c1d18;border-color:#c92a2a}
+a.wa-link,a.maps-link{display:inline-block;text-decoration:none;font-weight:800;font-size:13px;padding:6px 10px;border-radius:10px;color:#fff}
+a.wa-link{background:var(--ok);box-shadow:0 3px 0 #1b6628}
+a.maps-link{background:var(--blue);box-shadow:0 3px 0 #12508a}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 2px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;box-shadow:0 2px 0 rgba(20,1,2,.2)}
+.stat b{display:block;font-family:"Lilita One",Nunito,sans-serif;font-size:22px;line-height:1.1;color:var(--red-txt)}
+.stat span{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-top:2px;letter-spacing:.2px;text-transform:uppercase}
+.subtabs{display:flex;gap:6px;margin:10px 0 4px}
+.subtabs button{flex:1;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--dash);font-size:13px;padding:7px 8px}
+.subtabs button.on{background:var(--red);color:#fff;box-shadow:0 2px 0 var(--red-d)}
+.summary-strip{margin:8px 0 4px;padding:8px 10px;border-radius:10px;background:rgba(243,176,68,.2);border:1.5px dashed var(--orange);font-size:13px;font-weight:800;color:var(--ink)}
+.catatan-box{margin:6px 0;padding:6px 10px;border-radius:8px;background:rgba(234,117,48,.14);border-left:4px solid var(--orange);font-size:13px}
+.pay-tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:12px;font-weight:800;background:rgba(243,176,68,.28);color:var(--ink);border:1px solid var(--orange)}
+.pay-tag.cash{background:#fff3bf;color:#5a1a00;border-color:#d9822b}
+ul{margin:6px 0;padding-left:18px;font-size:14px}
+h3{font-family:"Lilita One",Nunito,sans-serif;font-size:16px;margin:14px 0 0}
+.sync-line{font-size:12px;color:var(--muted);margin:6px 0 0;text-align:right}
 </style>
 </head>
 <body>
@@ -92,65 +137,72 @@ button.qb.minus{background:var(--card);color:var(--red-txt);box-shadow:inset 0 0
       <div class="brand-stack">
         <div class="brand-top">AYAM PENYET</div>
         <div class="brand-bot">MBAK MUMUN</div>
-        <div class="brand-sub">by Soto Laapindo</div>
+        <div class="brand-sub" id="brandSub">by Soto Laapindo</div>
       </div>
     </div>
   </div>
 </header>
 <div class="wrap">
   <main id="app">
-    <div class="top-info-wrap"><span class="top-info" id="heroTagline">Pesan Antar · Ongkir mulai Rp 10.000 · Maks 8 km</span></div>
-    <div id="noteBox"></div>
-    <div id="menuSection"></div>
+    <section id="pelangganPage" hidden>
+      <div class="top-info-wrap"><span class="top-info" id="heroTagline">Pesan Antar · Ongkir mulai Rp 10.000 · Maks 8 km</span></div>
+      <div id="noteBox"></div>
+      <div id="menuSection"></div>
 
-    <section id="cartSection" hidden>
-      <div class="ribbon">Keranjang</div>
-      <div class="panel">
-        <div id="cartItems"></div>
-        <div class="row muted"><span>Ongkir</span><span id="cartOngkirVal">Pilih titik di peta</span></div>
-        <div class="row total"><b>Total</b><b id="cartTotalVal">Rp 0</b></div>
+      <section id="cartSection" hidden>
+        <div class="ribbon">Keranjang</div>
+        <div class="panel">
+          <div id="cartItems"></div>
+          <div class="row muted"><span>Ongkir</span><span id="cartOngkirVal">Pilih titik di peta</span></div>
+          <div class="row total"><b>Total</b><b id="cartTotalVal">Rp 0</b></div>
 
-        <div class="map-block" id="mapBlock">
-          <label for="mapQuery">Titik antar di peta (wajib)</label>
-          <p class="map-sub" id="tariffInfo"></p>
-          <div class="map-search">
-            <input id="mapQuery" type="text" placeholder="Cari jalan/perumahan (lalu tekan Cari)" maxlength="120" autocomplete="off">
-            <button type="button" class="sm" id="searchMapBtn" data-act="search-map">Cari</button>
+          <div class="map-block" id="mapBlock">
+            <label for="mapQuery">Titik antar di peta (wajib)</label>
+            <p class="map-sub" id="tariffInfo"></p>
+            <div class="map-search">
+              <input id="mapQuery" type="text" placeholder="Cari jalan/perumahan (lalu tekan Cari)" maxlength="120" autocomplete="off">
+              <button type="button" class="sm" id="searchMapBtn" data-act="search-map">Cari</button>
+            </div>
+            <div class="map-results" id="mapResults"></div>
+            <div class="map-btns">
+              <button type="button" class="ghost sm" id="gpsBtn" data-act="use-gps">Pakai lokasi saya (GPS)</button>
+              <button type="button" class="ghost sm" data-act="center-outlet">Lihat lokasi warung</button>
+            </div>
+            <div id="deliveryMap" class="map-box"></div>
+            <p class="map-info" id="mapInfo">Ketuk peta, geser pin, atau pakai GPS untuk menentukan titik antar.</p>
           </div>
-          <div class="map-results" id="mapResults"></div>
-          <div class="map-btns">
-            <button type="button" class="ghost sm" id="gpsBtn" data-act="use-gps">Pakai lokasi saya (GPS)</button>
-            <button type="button" class="ghost sm" data-act="center-outlet">Lihat lokasi warung</button>
-          </div>
-          <div id="deliveryMap" class="map-box"></div>
-          <p class="map-info" id="mapInfo">Ketuk peta, geser pin, atau pakai GPS untuk menentukan titik antar.</p>
+
+          <label>Nama<input id="fNama" data-f="nama" placeholder="Nama kamu" maxlength="100"></label>
+          <label>No. WhatsApp<input id="fWa" data-f="no_wa" type="tel" inputmode="tel" placeholder="Contoh: 081234567890" maxlength="20"></label>
+          <label>Alamat antar &amp; patokan<textarea id="fAlamat" data-f="alamat" placeholder="No. rumah, RT/RW, gang, atau patokan lokasi" maxlength="500"></textarea></label>
+          <label>Catatan (opsional)<input id="fCatatan" data-f="catatan" placeholder="Misal: sambal dipisah, tidak pedas" maxlength="300"></label>
+          <label>Pembayaran<select id="fBayar" data-f="bayar">
+            <option value="QRIS">QRIS</option>
+            <option value="Cash">Cash</option>
+            <option value="GoPay">GoPay</option>
+          </select></label>
+          <p class="hint" id="payHint"></p>
+          <button type="button" class="wide" id="checkoutBtn" data-act="checkout">Pesan sekarang</button>
         </div>
+      </section>
 
-        <label>Nama<input id="fNama" data-f="nama" placeholder="Nama kamu" maxlength="100"></label>
-        <label>No. WhatsApp<input id="fWa" data-f="no_wa" type="tel" inputmode="tel" placeholder="Contoh: 081234567890" maxlength="20"></label>
-        <label>Alamat antar &amp; patokan<textarea id="fAlamat" data-f="alamat" placeholder="No. rumah, RT/RW, gang, atau patokan lokasi" maxlength="500"></textarea></label>
-        <label>Catatan (opsional)<input id="fCatatan" data-f="catatan" placeholder="Misal: sambal dipisah, tidak pedas" maxlength="300"></label>
-        <label>Pembayaran<select id="fBayar" data-f="bayar">
-          <option value="QRIS">QRIS</option>
-          <option value="Cash">Cash</option>
-          <option value="GoPay">GoPay</option>
-        </select></label>
-        <p class="hint" id="payHint"></p>
-        <button type="button" class="wide" id="checkoutBtn" data-act="checkout">Pesan sekarang</button>
-      </div>
+      <div class="ribbon">Pesanan kamu</div>
+      <div class="panel" id="track"></div>
     </section>
 
-    <div class="ribbon">Pesanan kamu</div>
-    <div class="panel" id="track"></div>
+    <section id="staffPage" hidden>
+      <div class="ribbon" id="staffRibbon"></div>
+      <div class="panel" id="staffPanel"></div>
+    </section>
   </main>
-  <p class="foot">Ayam Penyet Mbak Mumun · by Soto Laapindo</p>
+  <p class="foot" id="siteFoot">Ayam Penyet Mbak Mumun · by Soto Laapindo</p>
 </div>
 <script>
 const SB_URL = "https://ouqccnjqqmfgucmykupk.supabase.co";
 const SB_KEY = "sb_publishable_HegHNhb2GtiqDoKkE9dSJQ_mhvOLU_s";
 const POLL = 5000;
+const PAGE = window.__PAGE || "pelanggan";
 
-const TRACK = ["menunggu", "diterima", "dimasak", "siap", "diantar", "selesai"];
 const LABEL = {
   menunggu: "Menunggu",
   diterima: "Diterima",
@@ -176,51 +228,8 @@ const load = (k, d) => {
 const save = (k, v) => {
   try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
 };
-
-let cfg = {
-  outlet_lat: -6.2698791,
-  outlet_lng: 107.0035009,
-  ongkir_dasar: 10000,
-  jarak_dasar_km: 2,
-  tarif_per_km: 2500,
-  pembulatan_km: 1,
-  faktor_jalan: 1.3,
-  maks_jarak_km: 8
-};
-
-let menuGroups = [];
-let itemsFlat = [];
-let menuLoading = false;
-let menuErr = "";
-
-let cart = {};
-let note = "";
-let noteType = "";
-let sendingOrder = false;
-let form = { nama: "", no_wa: "", alamat: "", catatan: "", bayar: "QRIS" };
-let myOrders = load("ap_orders", []);
-
-let pin = null;
-let shippingQuote = null;
-let mapInstance = null;
-let outletMarker = null;
-let radiusCircle = null;
-let customerMarker = null;
-let routeLine = null;
-let mapSearchBusy = false;
-let mapSearchMsg = "";
-let mapSearchMsgType = "";
-let mapSearchResults = [];
-let lastSearchAt = 0;
-let gpsBusy = false;
-
 const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const fmtKm = km => `${Number(km || 0).toFixed(1).replace(".", ",")} km`;
-const fmtStep = step => {
-  const s = Number(step || 1);
-  if (s < 1) return `${Math.round(s * 1000)} m`;
-  return `${Number.isInteger(s) ? s : String(s).replace(".", ",")} km`;
-};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
@@ -229,626 +238,1063 @@ const badge = s => {
   return `<span class="badge" style="background:${bg};color:${fg}">${esc(LABEL[s] || s || "-")}</span>`;
 };
 
-function calcShipping(lat, lng) {
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-  const rad = deg => deg * Math.PI / 180;
-  const dLat = rad(lat - cfg.outlet_lat);
-  const dLng = rad(lng - cfg.outlet_lng);
-  let a = Math.sin(dLat / 2) ** 2 +
-    Math.cos(rad(cfg.outlet_lat)) * Math.cos(rad(lat)) * Math.sin(dLng / 2) ** 2;
-  a = Math.min(1, Math.max(0, a));
-  const lurusKm = 2 * 6371 * Math.asin(Math.sqrt(a));
-  const jarakKm = Math.round(lurusKm * cfg.faktor_jalan * 100) / 100;
-  if (jarakKm > cfg.maks_jarak_km) {
-    return { dalam_jangkauan: false, jarak_km: jarakKm, ongkir: null };
+window.addEventListener("hashchange", () => {
+  const h = location.hash.replace(/^#\/?/, "").trim().toLowerCase();
+  if ((h === "pelanggan" || h === "dapur" || h === "driver") && h !== PAGE) {
+    location.reload();
   }
-  if (jarakKm <= cfg.jarak_dasar_km) {
-    return { dalam_jangkauan: true, jarak_km: jarakKm, ongkir: cfg.ongkir_dasar };
-  }
-  const kelebihan = jarakKm - cfg.jarak_dasar_km;
-  const step = Math.max(cfg.pembulatan_km, 0.1);
-  const unit = Math.ceil(Math.round((kelebihan / step) * 1e6) / 1e6);
-  const totalOngkir = cfg.ongkir_dasar + Math.round(unit * step * cfg.tarif_per_km);
-  return { dalam_jangkauan: true, jarak_km: jarakKm, ongkir: totalOngkir };
-}
+});
 
-function payHintText(bayar) {
-  if (bayar === "QRIS" || bayar === "GoPay") {
-    return `Pembayaran ${esc(bayar)}: staf akan mengonfirmasi nominal & instruksi pembayaran lewat WhatsApp.`;
-  }
-  return "Siapkan uang tunai saat pesanan tiba.";
-}
+// =====================================================================
+// HALAMAN PELANGGAN (hanya aktif saat URL default / #pelanggan)
+// =====================================================================
+function initPelanggan() {
+  document.getElementById("staffPage")?.remove();
+  const pelEl = document.getElementById("pelangganPage");
+  pelEl.hidden = false;
+  document.getElementById("brandSub").textContent = "by Soto Laapindo";
+  document.getElementById("siteFoot").textContent = "Ayam Penyet Mbak Mumun · by Soto Laapindo";
 
-async function sb(path, opts = {}) {
-  const headers = { apikey: SB_KEY, "Content-Type": "application/json", ...(opts.headers || {}) };
-  const r = await fetch(SB_URL + path, { ...opts, headers });
-  const txt = await r.text();
-  let data = null;
-  if (txt) {
-    try { data = JSON.parse(txt); } catch (e) { data = null; }
-  }
-  if (!r.ok) {
-    const fallbackMsg = txt && !data ? `Server error (${r.status})` : (r.statusText || `HTTP ${r.status}`);
-    const err = new Error(data?.message || data?.msg || data?.error_description || fallbackMsg);
-    err.status = r.status;
-    throw err;
-  }
-  return data;
-}
+  const TRACK = ["menunggu", "diterima", "dimasak", "siap", "diantar", "selesai"];
+  let cfg = {
+    outlet_lat: -6.2698791,
+    outlet_lng: 107.0035009,
+    ongkir_dasar: 10000,
+    jarak_dasar_km: 2,
+    tarif_per_km: 2500,
+    pembulatan_km: 1,
+    faktor_jalan: 1.3,
+    maks_jarak_km: 8
+  };
 
-async function loadMenu() {
-  menuLoading = true;
-  menuErr = "";
-  renderMenuSection();
-  try {
-    const [m, p] = await Promise.all([
-      sb("/rest/v1/menu?select=id,kategori,nama,harga,urutan&aktif=eq.true&order=urutan.asc,id.asc"),
-      sb("/rest/v1/pengaturan?select=outlet_lat,outlet_lng,ongkir_dasar,jarak_dasar_km,tarif_per_km,pembulatan_km,faktor_jalan,maks_jarak_km&id=eq.1")
-    ]);
-    itemsFlat = Array.isArray(m) ? m : [];
-    const grouped = [];
-    const map = new Map();
-    for (const item of itemsFlat) {
-      if (!map.has(item.kategori)) {
-        const g = { judul: item.kategori, items: [] };
-        map.set(item.kategori, g);
-        grouped.push(g);
-      }
-      map.get(item.kategori).items.push(item);
+  let menuGroups = [];
+  let itemsFlat = [];
+  let menuLoading = false;
+  let menuErr = "";
+
+  let cart = {};
+  let note = "";
+  let noteType = "";
+  let sendingOrder = false;
+  let form = { nama: "", no_wa: "", alamat: "", catatan: "", bayar: "QRIS" };
+  let myOrders = load("ap_orders", []);
+
+  let leafletFailed = false;
+  let pin = null;
+  let shippingQuote = null;
+  let mapInstance = null;
+  let outletMarker = null;
+  let radiusCircle = null;
+  let customerMarker = null;
+  let routeLine = null;
+  let mapSearchBusy = false;
+  let mapSearchMsg = "";
+  let mapSearchMsgType = "";
+  let mapSearchResults = [];
+  let lastSearchAt = 0;
+  let gpsBusy = false;
+
+  const fmtStep = step => {
+    const s = Number(step || 1);
+    if (s < 1) return `${Math.round(s * 1000)} m`;
+    return `${Number.isInteger(s) ? s : String(s).replace(".", ",")} km`;
+  };
+
+  function loadLeaflet() {
+    if (window.L) return;
+    if (!document.querySelector('link[data-leaflet-css]')) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      link.setAttribute("data-leaflet-css", "1");
+      document.head.appendChild(link);
     }
-    menuGroups = grouped;
-
-    if (Array.isArray(p) && p[0]) {
-      const row = p[0];
-      const num = (v, fb) => (Number.isFinite(Number(v)) ? Number(v) : fb);
-      cfg = {
-        outlet_lat: num(row.outlet_lat, cfg.outlet_lat),
-        outlet_lng: num(row.outlet_lng, cfg.outlet_lng),
-        ongkir_dasar: num(row.ongkir_dasar, cfg.ongkir_dasar),
-        jarak_dasar_km: num(row.jarak_dasar_km, cfg.jarak_dasar_km),
-        tarif_per_km: num(row.tarif_per_km, cfg.tarif_per_km),
-        pembulatan_km: Math.max(0.1, num(row.pembulatan_km, cfg.pembulatan_km)),
-        faktor_jalan: Math.max(1, num(row.faktor_jalan, cfg.faktor_jalan)),
-        maks_jarak_km: Math.max(0.5, num(row.maks_jarak_km, cfg.maks_jarak_km))
+    if (!document.querySelector('script[data-leaflet-js]')) {
+      const scr = document.createElement("script");
+      scr.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+      scr.async = true;
+      scr.setAttribute("data-leaflet-js", "1");
+      scr.onload = () => {
+        if (Object.keys(cart).length) ensureMap();
+        if (pin) setPin(pin.lat, pin.lng, pin.label, false);
       };
-      syncOutletOverlay();
-      if (pin) shippingQuote = calcShipping(pin.lat, pin.lng);
-    }
-
-    const validIds = new Set(itemsFlat.map(i => String(i.id)));
-    for (const k of Object.keys(cart)) {
-      if (!validIds.has(String(k))) delete cart[k];
-    }
-  } catch (e) {
-    menuErr = e.message || "Gagal memuat menu";
-  } finally {
-    menuLoading = false;
-    render();
-  }
-}
-
-function ensureMap() {
-  const el = document.getElementById("deliveryMap");
-  if (!el) return;
-  if (!window.L) {
-    const info = document.getElementById("mapInfo");
-    if (info && !pin) {
-      info.className = "map-info err";
-      info.textContent = "Peta gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.";
-    }
-    return;
-  }
-  if (!mapInstance) {
-    mapInstance = L.map(el, { zoomControl: true }).setView([cfg.outlet_lat, cfg.outlet_lng], 14);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
-    }).addTo(mapInstance);
-
-    const outletIcon = L.divIcon({
-      className: "",
-      html: '<div class="outlet-pin"></div>',
-      iconSize: [18, 18],
-      iconAnchor: [9, 9]
-    });
-    outletMarker = L.marker([cfg.outlet_lat, cfg.outlet_lng], { icon: outletIcon })
-      .addTo(mapInstance)
-      .bindPopup("<b>Ayam Penyet Mbak Mumun</b><br>Titik asal pengantaran");
-
-    const approxStraightMeters = (cfg.maks_jarak_km / cfg.faktor_jalan) * 1000;
-    radiusCircle = L.circle([cfg.outlet_lat, cfg.outlet_lng], {
-      radius: approxStraightMeters,
-      color: "#a90c15",
-      weight: 2,
-      dashArray: "6 6",
-      fillColor: "#f3b044",
-      fillOpacity: 0.08
-    }).addTo(mapInstance);
-
-    mapInstance.on("click", e => {
-      setPin(e.latlng.lat, e.latlng.lng, "Titik pilihan di peta", false);
-    });
-  }
-  setTimeout(() => {
-    if (mapInstance) mapInstance.invalidateSize();
-  }, 80);
-}
-
-function syncOutletOverlay() {
-  if (!mapInstance || !outletMarker || !radiusCircle) return;
-  outletMarker.setLatLng([cfg.outlet_lat, cfg.outlet_lng]);
-  radiusCircle.setLatLng([cfg.outlet_lat, cfg.outlet_lng]);
-  radiusCircle.setRadius((cfg.maks_jarak_km / cfg.faktor_jalan) * 1000);
-  if (pin && routeLine) {
-    routeLine.setLatLngs([[cfg.outlet_lat, cfg.outlet_lng], [pin.lat, pin.lng]]);
-  }
-}
-
-function setPin(lat, lng, label, recenter) {
-  const la = Number(lat), ln = Number(lng);
-  if (!Number.isFinite(la) || !Number.isFinite(ln)) return;
-  pin = { lat: la, lng: ln, label: label || "Titik pengantaran" };
-  shippingQuote = calcShipping(la, ln);
-  mapSearchMsg = "";
-  mapSearchMsgType = "";
-
-  if (mapInstance && window.L) {
-    if (!customerMarker) {
-      customerMarker = L.marker([la, ln], { draggable: true }).addTo(mapInstance);
-      customerMarker.on("dragend", ev => {
-        const pos = ev.target.getLatLng();
-        setPin(pos.lat, pos.lng, "Titik geser di peta", false);
-      });
-    } else {
-      customerMarker.setLatLng([la, ln]);
-    }
-    customerMarker.bindPopup(`<b>Titik antar</b><br>${esc(pin.label)}`);
-
-    if (!routeLine) {
-      routeLine = L.polyline([[cfg.outlet_lat, cfg.outlet_lng], [la, ln]], {
-        color: "#6d0710",
-        weight: 3,
-        dashArray: "6 6",
-        opacity: 0.8
-      }).addTo(mapInstance);
-    } else {
-      routeLine.setLatLngs([[cfg.outlet_lat, cfg.outlet_lng], [la, ln]]);
-    }
-
-    if (recenter) {
-      mapInstance.setView([la, ln], Math.max(mapInstance.getZoom(), 16));
+      scr.onerror = () => {
+        leafletFailed = true;
+        updateMapInfo();
+      };
+      document.head.appendChild(scr);
     }
   }
-  updateCartSummary();
-}
 
-function centerOutlet() {
-  ensureMap();
-  if (mapInstance) {
-    mapInstance.setView([cfg.outlet_lat, cfg.outlet_lng], 15);
-    if (outletMarker) outletMarker.openPopup();
+  function calcShipping(lat, lng) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    const rad = deg => deg * Math.PI / 180;
+    const dLat = rad(lat - cfg.outlet_lat);
+    const dLng = rad(lng - cfg.outlet_lng);
+    let a = Math.sin(dLat / 2) ** 2 +
+      Math.cos(rad(cfg.outlet_lat)) * Math.cos(rad(lat)) * Math.sin(dLng / 2) ** 2;
+    a = Math.min(1, Math.max(0, a));
+    const lurusKm = 2 * 6371 * Math.asin(Math.sqrt(a));
+    const jarakKm = Math.round(lurusKm * cfg.faktor_jalan * 100) / 100;
+    if (jarakKm > cfg.maks_jarak_km) {
+      return { dalam_jangkauan: false, jarak_km: jarakKm, ongkir: null };
+    }
+    if (jarakKm <= cfg.jarak_dasar_km) {
+      return { dalam_jangkauan: true, jarak_km: jarakKm, ongkir: cfg.ongkir_dasar };
+    }
+    const kelebihan = jarakKm - cfg.jarak_dasar_km;
+    const step = Math.max(cfg.pembulatan_km, 0.1);
+    const unit = Math.ceil(Math.round((kelebihan / step) * 1e6) / 1e6);
+    const totalOngkir = cfg.ongkir_dasar + Math.round(unit * step * cfg.tarif_per_km);
+    return { dalam_jangkauan: true, jarak_km: jarakKm, ongkir: totalOngkir };
   }
-}
 
-function useGps() {
-  if (gpsBusy) return;
-  if (!navigator.geolocation) {
-    mapSearchMsg = "Browser kamu tidak mendukung fitur GPS. Ketuk peta atau cari alamat.";
-    mapSearchMsgType = "err";
-    updateMapInfo();
-    return;
+  function payHintText(bayar) {
+    if (bayar === "QRIS" || bayar === "GoPay") {
+      return `Pembayaran ${esc(bayar)}: staf akan mengonfirmasi nominal & instruksi pembayaran lewat WhatsApp.`;
+    }
+    return "Siapkan uang tunai saat pesanan tiba.";
   }
-  gpsBusy = true;
-  mapSearchMsg = "Mencari lokasi GPS kamu…";
-  mapSearchMsgType = "";
-  updateMapControls();
-  updateMapInfo();
 
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      gpsBusy = false;
-      mapSearchResults = [];
-      renderMapResults();
-      setPin(pos.coords.latitude, pos.coords.longitude, "Lokasi GPS kamu", true);
-      updateMapControls();
-    },
-    err => {
-      gpsBusy = false;
-      mapSearchMsgType = "err";
-      if (err.code === 1) {
-        mapSearchMsg = "Izin lokasi ditolak. Aktifkan izin lokasi browser, cari alamat, atau ketuk peta langsung.";
-      } else if (err.code === 2) {
-        mapSearchMsg = "Lokasi GPS tidak tersedia. Coba cari nama jalan atau ketuk peta.";
-      } else {
-        mapSearchMsg = "Waktu mencari lokasi habis. Coba lagi atau ketuk peta.";
+  async function sbPublic(path, opts = {}) {
+    const headers = { apikey: SB_KEY, "Content-Type": "application/json", ...(opts.headers || {}) };
+    const r = await fetch(SB_URL + path, { ...opts, headers });
+    const txt = await r.text();
+    let data = null;
+    if (txt) {
+      try { data = JSON.parse(txt); } catch (e) { data = null; }
+    }
+    if (!r.ok) {
+      const fallbackMsg = txt && !data ? `Server error (${r.status})` : (r.statusText || `HTTP ${r.status}`);
+      const err = new Error(data?.message || data?.msg || data?.error_description || fallbackMsg);
+      err.status = r.status;
+      throw err;
+    }
+    return data;
+  }
+
+  async function loadMenu() {
+    menuLoading = true;
+    menuErr = "";
+    renderMenuSection();
+    try {
+      const [m, p] = await Promise.all([
+        sbPublic("/rest/v1/menu?select=id,kategori,nama,harga,urutan&aktif=eq.true&order=urutan.asc,id.asc"),
+        sbPublic("/rest/v1/pengaturan?select=outlet_lat,outlet_lng,ongkir_dasar,jarak_dasar_km,tarif_per_km,pembulatan_km,faktor_jalan,maks_jarak_km&id=eq.1")
+      ]);
+      itemsFlat = Array.isArray(m) ? m : [];
+      const grouped = [];
+      const map = new Map();
+      for (const item of itemsFlat) {
+        if (!map.has(item.kategori)) {
+          const g = { judul: item.kategori, items: [] };
+          map.set(item.kategori, g);
+          grouped.push(g);
+        }
+        map.get(item.kategori).items.push(item);
       }
-      updateMapControls();
-      updateMapInfo();
-    },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
-  );
-}
+      menuGroups = grouped;
 
-async function searchMap() {
-  if (mapSearchBusy) return;
-  const q = (document.getElementById("mapQuery")?.value || "").trim();
-  if (q.length < 3) {
-    mapSearchMsg = "Ketik minimal 3 huruf nama jalan atau perumahan.";
-    mapSearchMsgType = "err";
-    updateMapInfo();
-    return;
-  }
-  const now = Date.now();
-  if (now - lastSearchAt < 1500) {
-    mapSearchMsg = "Tunggu sebentar sebelum mencari lagi.";
-    mapSearchMsgType = "";
-    updateMapInfo();
-    return;
-  }
-  lastSearchAt = now;
-  mapSearchBusy = true;
-  mapSearchResults = [];
-  mapSearchMsg = "Mencari lokasi di peta…";
-  mapSearchMsgType = "";
-  renderMapResults();
-  updateMapControls();
-  updateMapInfo();
+      if (Array.isArray(p) && p[0]) {
+        const row = p[0];
+        const num = (v, fb) => (Number.isFinite(Number(v)) ? Number(v) : fb);
+        cfg = {
+          outlet_lat: num(row.outlet_lat, cfg.outlet_lat),
+          outlet_lng: num(row.outlet_lng, cfg.outlet_lng),
+          ongkir_dasar: num(row.ongkir_dasar, cfg.ongkir_dasar),
+          jarak_dasar_km: num(row.jarak_dasar_km, cfg.jarak_dasar_km),
+          tarif_per_km: num(row.tarif_per_km, cfg.tarif_per_km),
+          pembulatan_km: Math.max(0.1, num(row.pembulatan_km, cfg.pembulatan_km)),
+          faktor_jalan: Math.max(1, num(row.faktor_jalan, cfg.faktor_jalan)),
+          maks_jarak_km: Math.max(0.5, num(row.maks_jarak_km, cfg.maks_jarak_km))
+        };
+        syncOutletOverlay();
+        if (pin) shippingQuote = calcShipping(pin.lat, pin.lng);
+      }
 
-  try {
-    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=id&viewbox=106.6,-6.0,107.4,-6.6&q=${encodeURIComponent(q)}`;
-    const r = await fetch(url, { headers: { "Accept-Language": "id" } });
-    if (!r.ok) throw new Error(`Server peta sibuk (${r.status})`);
-    const list = await r.json();
-    mapSearchResults = Array.isArray(list) ? list : [];
-    if (!mapSearchResults.length) {
-      mapSearchMsg = "Lokasi tidak ditemukan. Coba kata kunci lebih umum atau ketuk peta langsung.";
-      mapSearchMsgType = "err";
-    } else {
-      mapSearchMsg = "Pilih salah satu hasil pencarian di bawah peta.";
-      mapSearchMsgType = "";
+      const validIds = new Set(itemsFlat.map(i => String(i.id)));
+      for (const k of Object.keys(cart)) {
+        if (!validIds.has(String(k))) delete cart[k];
+      }
+    } catch (e) {
+      menuErr = e.message || "Gagal memuat menu";
+    } finally {
+      menuLoading = false;
+      render();
     }
-  } catch (e) {
-    mapSearchMsg = "Gagal mencari alamat: " + (e.message || "koneksi bermasalah");
-    mapSearchMsgType = "err";
-  } finally {
-    mapSearchBusy = false;
+  }
+
+  function ensureMap() {
+    const el = document.getElementById("deliveryMap");
+    if (!el) return;
+    if (!window.L) {
+      const info = document.getElementById("mapInfo");
+      if (info && !pin && !mapSearchMsg) {
+        if (leafletFailed) {
+          info.className = "map-info err";
+          info.textContent = "Peta gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.";
+        } else {
+          info.className = "map-info";
+          info.textContent = "Memuat peta pengantaran…";
+        }
+      }
+      loadLeaflet();
+      return;
+    }
+    if (!mapInstance) {
+      mapInstance = L.map(el, { zoomControl: true }).setView([cfg.outlet_lat, cfg.outlet_lng], 14);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
+      }).addTo(mapInstance);
+
+      const outletIcon = L.divIcon({
+        className: "",
+        html: '<div class="outlet-pin"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+      });
+      outletMarker = L.marker([cfg.outlet_lat, cfg.outlet_lng], { icon: outletIcon })
+        .addTo(mapInstance)
+        .bindPopup("<b>Ayam Penyet Mbak Mumun</b><br>Titik asal pengantaran");
+
+      const approxStraightMeters = (cfg.maks_jarak_km / cfg.faktor_jalan) * 1000;
+      radiusCircle = L.circle([cfg.outlet_lat, cfg.outlet_lng], {
+        radius: approxStraightMeters,
+        color: "#a90c15",
+        weight: 2,
+        dashArray: "6 6",
+        fillColor: "#f3b044",
+        fillOpacity: 0.08
+      }).addTo(mapInstance);
+
+      mapInstance.on("click", e => {
+        setPin(e.latlng.lat, e.latlng.lng, "Titik pilihan di peta", false);
+      });
+    }
+    setTimeout(() => {
+      if (mapInstance) mapInstance.invalidateSize();
+    }, 80);
+  }
+
+  function syncOutletOverlay() {
+    if (!mapInstance || !outletMarker || !radiusCircle) return;
+    outletMarker.setLatLng([cfg.outlet_lat, cfg.outlet_lng]);
+    radiusCircle.setLatLng([cfg.outlet_lat, cfg.outlet_lng]);
+    radiusCircle.setRadius((cfg.maks_jarak_km / cfg.faktor_jalan) * 1000);
+    if (pin && routeLine) {
+      routeLine.setLatLngs([[cfg.outlet_lat, cfg.outlet_lng], [pin.lat, pin.lng]]);
+    }
+  }
+
+  function setPin(lat, lng, label, recenter) {
+    const la = Number(lat), ln = Number(lng);
+    if (!Number.isFinite(la) || !Number.isFinite(ln)) return;
+    pin = { lat: la, lng: ln, label: label || "Titik pengantaran" };
+    shippingQuote = calcShipping(la, ln);
+    mapSearchMsg = "";
+    mapSearchMsgType = "";
+
+    if (mapInstance && window.L) {
+      if (!customerMarker) {
+        customerMarker = L.marker([la, ln], { draggable: true }).addTo(mapInstance);
+        customerMarker.on("dragend", ev => {
+          const pos = ev.target.getLatLng();
+          setPin(pos.lat, pos.lng, "Titik geser di peta", false);
+        });
+      } else {
+        customerMarker.setLatLng([la, ln]);
+      }
+      customerMarker.bindPopup(`<b>Titik antar</b><br>${esc(pin.label)}`);
+
+      if (!routeLine) {
+        routeLine = L.polyline([[cfg.outlet_lat, cfg.outlet_lng], [la, ln]], {
+          color: "#6d0710",
+          weight: 3,
+          dashArray: "6 6",
+          opacity: 0.8
+        }).addTo(mapInstance);
+      } else {
+        routeLine.setLatLngs([[cfg.outlet_lat, cfg.outlet_lng], [la, ln]]);
+      }
+
+      if (recenter) {
+        mapInstance.setView([la, ln], Math.max(mapInstance.getZoom(), 16));
+      }
+    }
+    updateCartSummary();
+  }
+
+  function centerOutlet() {
+    ensureMap();
+    if (mapInstance) {
+      mapInstance.setView([cfg.outlet_lat, cfg.outlet_lng], 15);
+      if (outletMarker) outletMarker.openPopup();
+    }
+  }
+
+  function useGps() {
+    if (gpsBusy) return;
+    if (!navigator.geolocation) {
+      mapSearchMsg = "Browser kamu tidak mendukung fitur GPS. Ketuk peta atau cari alamat.";
+      mapSearchMsgType = "err";
+      updateMapInfo();
+      return;
+    }
+    gpsBusy = true;
+    mapSearchMsg = "Mencari lokasi GPS kamu…";
+    mapSearchMsgType = "";
+    updateMapControls();
+    updateMapInfo();
+
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        gpsBusy = false;
+        mapSearchResults = [];
+        renderMapResults();
+        setPin(pos.coords.latitude, pos.coords.longitude, "Lokasi GPS kamu", true);
+        updateMapControls();
+      },
+      err => {
+        gpsBusy = false;
+        mapSearchMsgType = "err";
+        if (err.code === 1) {
+          mapSearchMsg = "Izin lokasi ditolak. Aktifkan izin lokasi browser, cari alamat, atau ketuk peta langsung.";
+        } else if (err.code === 2) {
+          mapSearchMsg = "Lokasi GPS tidak tersedia. Coba cari nama jalan atau ketuk peta.";
+        } else {
+          mapSearchMsg = "Waktu mencari lokasi habis. Coba lagi atau ketuk peta.";
+        }
+        updateMapControls();
+        updateMapInfo();
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
+  }
+
+  async function searchMap() {
+    if (mapSearchBusy) return;
+    const q = (document.getElementById("mapQuery")?.value || "").trim();
+    if (q.length < 3) {
+      mapSearchMsg = "Ketik minimal 3 huruf nama jalan atau perumahan.";
+      mapSearchMsgType = "err";
+      updateMapInfo();
+      return;
+    }
+    const now = Date.now();
+    if (now - lastSearchAt < 1500) {
+      mapSearchMsg = "Tunggu sebentar sebelum mencari lagi.";
+      mapSearchMsgType = "";
+      updateMapInfo();
+      return;
+    }
+    lastSearchAt = now;
+    mapSearchBusy = true;
+    mapSearchResults = [];
+    mapSearchMsg = "Mencari lokasi di peta…";
+    mapSearchMsgType = "";
     renderMapResults();
     updateMapControls();
     updateMapInfo();
-  }
-}
 
-function renderMapResults() {
-  const el = document.getElementById("mapResults");
-  if (!el) return;
-  el.innerHTML = mapSearchResults.map((r, i) =>
-    `<button type="button" class="map-res-btn" data-act="pick-geo" data-i="${i}">${esc(r.display_name || "Lokasi")}</button>`
-  ).join("");
-}
-
-function updateMapControls() {
-  const sBtn = document.getElementById("searchMapBtn");
-  const gBtn = document.getElementById("gpsBtn");
-  if (sBtn) {
-    sBtn.disabled = mapSearchBusy;
-    sBtn.textContent = mapSearchBusy ? "Mencari…" : "Cari";
-  }
-  if (gBtn) {
-    gBtn.disabled = gpsBusy;
-    gBtn.textContent = gpsBusy ? "Mencari GPS…" : "Pakai lokasi saya (GPS)";
-  }
-}
-
-function updateMapInfo() {
-  const info = document.getElementById("mapInfo");
-  if (!info) return;
-  if (mapSearchMsg) {
-    info.className = `map-info${mapSearchMsgType ? " " + mapSearchMsgType : ""}`;
-    info.textContent = mapSearchMsg;
-    return;
-  }
-  if (!pin || !shippingQuote) {
-    info.className = "map-info";
-    info.textContent = "Ketuk peta, geser pin, atau pakai GPS untuk menentukan titik antar.";
-    return;
-  }
-  if (!shippingQuote.dalam_jangkauan) {
-    info.className = "map-info err";
-    info.textContent = `Di luar jangkauan: estimasi jarak jalan ~${fmtKm(shippingQuote.jarak_km)} (maks ${fmtKm(cfg.maks_jarak_km)}). Geser pin lebih dekat.`;
-    return;
-  }
-  info.className = "map-info ok";
-  info.textContent = `Estimasi jarak jalan ~${fmtKm(shippingQuote.jarak_km)} · Ongkir ${rp(shippingQuote.ongkir)}. Pastikan nomor rumah & patokan ditulis di kolom alamat.`;
-}
-
-function qty(id, d) {
-  const n = (cart[id] || 0) + d;
-  if (n > 99) return;
-  if (n > 0) cart[id] = n;
-  else delete cart[id];
-  render();
-}
-
-function setForm(k, v) {
-  form[k] = v;
-  if (k === "bayar") {
-    const hint = document.getElementById("payHint");
-    if (hint) hint.innerHTML = payHintText(v);
-  }
-}
-
-function showNote(msg, type = "") {
-  note = msg;
-  noteType = type;
-  const box = document.getElementById("noteBox");
-  if (!box) return;
-  box.innerHTML = note ? `<div class="note${noteType === "ok" ? " ok" : ""}">${esc(note)}</div>` : "";
-}
-
-async function checkout() {
-  if (sendingOrder) return;
-  const picked = itemsFlat.filter(m => cart[m.id]);
-  if (!picked.length) {
-    showNote("Keranjang masih kosong.");
-    return;
-  }
-  if (!pin || !shippingQuote) {
-    showNote("Pilih titik pengantaran di peta dulu untuk menghitung ongkir.");
-    document.getElementById("mapBlock")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    return;
-  }
-  if (!shippingQuote.dalam_jangkauan) {
-    showNote(`Lokasi di luar jangkauan pengantaran (maks ${fmtKm(cfg.maks_jarak_km)}).`);
-    document.getElementById("mapBlock")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    return;
-  }
-
-  const nama = form.nama.trim();
-  const noWa = form.no_wa.trim();
-  const alamat = form.alamat.trim();
-  const catatan = form.catatan.trim();
-  const waDigits = noWa.replace(/[^0-9]/g, "");
-
-  if (!nama || !alamat) {
-    showNote("Nama dan alamat antar wajib diisi.");
-    return;
-  }
-  if (waDigits.length < 8 || waDigits.length > 16) {
-    showNote("Nomor WhatsApp wajib diisi dengan benar.");
-    return;
-  }
-
-  sendingOrder = true;
-  showNote("");
-  updateCartSummary();
-
-  const p_items = picked.map(m => ({ id: Number(m.id), qty: Number(cart[m.id]) }));
-  try {
-    const res = await sb("/rest/v1/rpc/buat_pesanan", {
-      method: "POST",
-      body: JSON.stringify({
-        p_nama: nama,
-        p_alamat: alamat,
-        p_no_wa: noWa,
-        p_catatan: catatan,
-        p_bayar: form.bayar,
-        p_items,
-        p_lat: pin.lat,
-        p_lng: pin.lng
-      })
-    });
-    const serverItems = Array.isArray(res?.items) ? res.items : picked.map(m => ({ nama: m.nama, qty: cart[m.id] }));
-    const resOngkir = Number(res.ongkir ?? shippingQuote.ongkir ?? 0);
-    const resJarak = Number(res.jarak_km ?? shippingQuote.jarak_km ?? 0);
-    myOrders.unshift({
-      id: res.id,
-      total: Number(res.total),
-      ongkir: resOngkir,
-      jarak_km: resJarak,
-      bayar: form.bayar,
-      ringkas: serverItems.map(i => `${i.qty}× ${i.nama}`).join(", "),
-      status: res.status || "menunggu",
-      created_at: res.created_at || new Date().toISOString()
-    });
-    save("ap_orders", myOrders.slice(0, 30));
-    cart = {};
-    form.catatan = "";
-    const catEl = document.getElementById("fCatatan");
-    if (catEl) catEl.value = "";
-    showNote(`Pesanan #${String(res.id).slice(0, 6).toUpperCase()} terkirim! Total ${rp(res.total)} (ongkir ${rp(resOngkir)} · ~${fmtKm(resJarak)}). Pantau statusnya di bagian bawah.`, "ok");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch (e) {
-    showNote("Gagal mengirim pesanan: " + e.message);
-    if (/tidak tersedia|valid|jangkauan/i.test(e.message)) loadMenu();
-  } finally {
-    sendingOrder = false;
-    render();
-  }
-}
-
-async function updateTrack() {
-  const activeIds = myOrders
-    .filter(o => o.status !== "selesai" && o.status !== "ditolak" && o.id)
-    .map(o => o.id)
-    .slice(0, 20);
-  if (!activeIds.length) return;
-  try {
-    const map = await sb("/rest/v1/rpc/get_status_batch", {
-      method: "POST",
-      body: JSON.stringify({ p_ids: activeIds })
-    });
-    if (map && typeof map === "object") {
-      let changed = false;
-      for (const o of myOrders) {
-        const s = map[o.id];
-        if (s && s !== o.status) {
-          o.status = s;
-          changed = true;
-        }
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=id&viewbox=106.6,-6.0,107.4,-6.6&q=${encodeURIComponent(q)}`;
+      const r = await fetch(url, { headers: { "Accept-Language": "id" } });
+      if (!r.ok) throw new Error(`Server peta sibuk (${r.status})`);
+      const list = await r.json();
+      mapSearchResults = Array.isArray(list) ? list : [];
+      if (!mapSearchResults.length) {
+        mapSearchMsg = "Lokasi tidak ditemukan. Coba kata kunci lebih umum atau ketuk peta langsung.";
+        mapSearchMsgType = "err";
+      } else {
+        mapSearchMsg = "Pilih salah satu hasil pencarian di bawah peta.";
+        mapSearchMsgType = "";
       }
-      if (changed) save("ap_orders", myOrders);
+    } catch (e) {
+      mapSearchMsg = "Gagal mencari alamat: " + (e.message || "koneksi bermasalah");
+      mapSearchMsgType = "err";
+    } finally {
+      mapSearchBusy = false;
+      renderMapResults();
+      updateMapControls();
+      updateMapInfo();
     }
-  } catch (e) {}
-  renderTrack();
-}
+  }
 
-function renderTrack() {
-  const el = document.getElementById("track");
-  if (!el) return;
-  el.innerHTML = myOrders.length
-    ? myOrders.map(o => {
-        const idx = TRACK.indexOf(o.status);
-        const kmTxt = Number(o.jarak_km) > 0 ? ` · ~${fmtKm(o.jarak_km)}` : "";
-        return `<div class="card">
-          <div class="row"><b>Pesanan #${esc(String(o.id).slice(0, 6).toUpperCase())}</b>${badge(o.status)}</div>
-          <div class="muted">${esc(o.ringkas)} · ${rp(o.total)}${kmTxt}${o.bayar ? " · " + esc(o.bayar) : ""}</div>
-          ${o.status === "ditolak" ? "" : `<div class="bar">${TRACK.map((s, i) => `<i class="${idx >= 0 && i <= idx ? "on" : ""}"></i>`).join("")}</div>`}
-        </div>`;
-      }).join("")
-    : '<p class="muted">Belum ada pesanan di perangkat ini.</p>';
-}
-
-function renderMenuSection() {
-  const el = document.getElementById("menuSection");
-  if (!el) return;
-  if (menuLoading) {
-    el.innerHTML = `<div class="ribbon">Menu</div><div class="panel"><p class="muted">Memuat daftar menu…</p></div>`;
-  } else if (menuErr) {
-    el.innerHTML = `<div class="ribbon">Menu</div><div class="panel">
-      <div class="note">Gagal memuat menu: ${esc(menuErr)}</div>
-      <button type="button" class="wide" data-act="reload-menu">Coba lagi</button>
-    </div>`;
-  } else if (!menuGroups.length) {
-    el.innerHTML = `<div class="ribbon">Menu</div><div class="panel"><p class="muted">Menu belum tersedia saat ini.</p></div>`;
-  } else {
-    el.innerHTML = menuGroups.map(c =>
-      `<div class="ribbon">${esc(c.judul)}</div><div class="panel">${c.items.map(m =>
-        `<div class="row item"><span class="nm">${esc(m.nama)}</span>
-         <div class="acts">
-           <span class="price">${rp(m.harga)}</span>
-           ${cart[m.id] ? `<button type="button" class="qb minus" data-act="qty" data-id="${esc(m.id)}" data-d="-1">−</button><b class="cnt">${cart[m.id]}</b>` : ""}
-           <button type="button" class="qb" data-act="qty" data-id="${esc(m.id)}" data-d="1">+</button>
-         </div></div>`
-      ).join("")}</div>`
+  function renderMapResults() {
+    const el = document.getElementById("mapResults");
+    if (!el) return;
+    el.innerHTML = mapSearchResults.map((r, i) =>
+      `<button type="button" class="map-res-btn" data-act="pick-geo" data-i="${i}">${esc(r.display_name || "Lokasi")}</button>`
     ).join("");
   }
-}
 
-function updateCartSummary() {
-  const picked = itemsFlat.filter(m => cart[m.id]);
-  const cartSection = document.getElementById("cartSection");
-  if (!cartSection) return;
-  if (!picked.length) {
-    cartSection.hidden = true;
-    return;
-  }
-  cartSection.hidden = false;
-
-  const sub = picked.reduce((s, m) => s + Number(m.harga) * cart[m.id], 0);
-  document.getElementById("cartItems").innerHTML = picked.map(m =>
-    `<div class="row"><span>${cart[m.id]}× ${esc(m.nama)}</span><span>${rp(Number(m.harga) * cart[m.id])}</span></div>`
-  ).join("");
-
-  const ongkirVal = document.getElementById("cartOngkirVal");
-  const totalVal = document.getElementById("cartTotalVal");
-  const btn = document.getElementById("checkoutBtn");
-  const tariffInfo = document.getElementById("tariffInfo");
-
-  if (tariffInfo) {
-    tariffInfo.textContent = `Tarif: ${rp(cfg.ongkir_dasar)} untuk ${fmtKm(cfg.jarak_dasar_km)} pertama, lalu ${rp(cfg.tarif_per_km)}/km (dibulatkan ke atas per ${fmtStep(cfg.pembulatan_km)}). Maks ${fmtKm(cfg.maks_jarak_km)}. Estimasi jarak memakai garis lurus × ${String(cfg.faktor_jalan).replace(".", ",")}.`;
-  }
-
-  if (!pin || !shippingQuote) {
-    ongkirVal.textContent = "Pilih titik di peta";
-    totalVal.textContent = `${rp(sub)} + ongkir`;
-    btn.disabled = sendingOrder;
-    btn.textContent = sendingOrder ? "Mengirim pesanan…" : "Pilih titik antar di peta";
-  } else if (!shippingQuote.dalam_jangkauan) {
-    ongkirVal.textContent = "Di luar jangkauan";
-    totalVal.textContent = "—";
-    btn.disabled = true;
-    btn.textContent = "Lokasi di luar jangkauan";
-  } else {
-    ongkirVal.textContent = `${rp(shippingQuote.ongkir)} (~${fmtKm(shippingQuote.jarak_km)})`;
-    totalVal.textContent = rp(sub + shippingQuote.ongkir);
-    btn.disabled = sendingOrder;
-    btn.textContent = sendingOrder ? "Mengirim pesanan…" : "Pesan sekarang";
-  }
-
-  updateMapInfo();
-  updateMapControls();
-  ensureMap();
-}
-
-function render() {
-  const ht = document.getElementById("heroTagline");
-  if (ht) ht.textContent = `Pesan Antar · Ongkir mulai ${rp(cfg.ongkir_dasar)} · Maks ${fmtKm(cfg.maks_jarak_km)}`;
-  showNote(note, noteType);
-  renderMenuSection();
-
-  const fNama = document.getElementById("fNama");
-  if (fNama && fNama.value !== form.nama) fNama.value = form.nama;
-  const fWa = document.getElementById("fWa");
-  if (fWa && fWa.value !== form.no_wa) fWa.value = form.no_wa;
-  const fAlamat = document.getElementById("fAlamat");
-  if (fAlamat && fAlamat.value !== form.alamat) fAlamat.value = form.alamat;
-  const fCatatan = document.getElementById("fCatatan");
-  if (fCatatan && fCatatan.value !== form.catatan) fCatatan.value = form.catatan;
-  const fBayar = document.getElementById("fBayar");
-  if (fBayar && fBayar.value !== form.bayar) fBayar.value = form.bayar;
-  const hint = document.getElementById("payHint");
-  if (hint) hint.innerHTML = payHintText(form.bayar);
-
-  updateCartSummary();
-  renderTrack();
-}
-
-document.getElementById("app").addEventListener("click", e => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  const act = b.dataset.act;
-  if (act === "qty") qty(Number(b.dataset.id), Number(b.dataset.d));
-  else if (act === "checkout") checkout();
-  else if (act === "reload-menu") loadMenu();
-  else if (act === "use-gps") useGps();
-  else if (act === "center-outlet") centerOutlet();
-  else if (act === "search-map") searchMap();
-  else if (act === "pick-geo") {
-    const r = mapSearchResults[Number(b.dataset.i)];
-    if (r) {
-      mapSearchResults = [];
-      renderMapResults();
-      setPin(Number(r.lat), Number(r.lon), (r.display_name || "").split(",")[0] || "Hasil pencarian", true);
+  function updateMapControls() {
+    const sBtn = document.getElementById("searchMapBtn");
+    const gBtn = document.getElementById("gpsBtn");
+    if (sBtn) {
+      sBtn.disabled = mapSearchBusy;
+      sBtn.textContent = mapSearchBusy ? "Mencari…" : "Cari";
+    }
+    if (gBtn) {
+      gBtn.disabled = gpsBusy;
+      gBtn.textContent = gpsBusy ? "Mencari GPS…" : "Pakai lokasi saya (GPS)";
     }
   }
-});
 
-document.getElementById("app").addEventListener("keydown", e => {
-  if (e.target.id === "mapQuery" && e.key === "Enter") {
-    e.preventDefault();
-    searchMap();
+  function updateMapInfo() {
+    const info = document.getElementById("mapInfo");
+    if (!info) return;
+    if (mapSearchMsg) {
+      info.className = `map-info${mapSearchMsgType ? " " + mapSearchMsgType : ""}`;
+      info.textContent = mapSearchMsg;
+      return;
+    }
+    if (!pin || !shippingQuote) {
+      if (leafletFailed) {
+        info.className = "map-info err";
+        info.textContent = "Peta gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.";
+      } else {
+        info.className = "map-info";
+        info.textContent = window.L
+          ? "Ketuk peta, geser pin, atau pakai GPS untuk menentukan titik antar."
+          : "Memuat peta pengantaran…";
+      }
+      return;
+    }
+    if (!shippingQuote.dalam_jangkauan) {
+      info.className = "map-info err";
+      info.textContent = `Di luar jangkauan: estimasi jarak jalan ~${fmtKm(shippingQuote.jarak_km)} (maks ${fmtKm(cfg.maks_jarak_km)}). Geser pin lebih dekat.`;
+      return;
+    }
+    info.className = "map-info ok";
+    info.textContent = `Estimasi jarak jalan ~${fmtKm(shippingQuote.jarak_km)} · Ongkir ${rp(shippingQuote.ongkir)}. Pastikan nomor rumah & patokan ditulis di kolom alamat.`;
   }
-});
 
-document.getElementById("app").addEventListener("input", e => {
-  const field = e.target.dataset.f;
-  if (field) setForm(field, e.target.value);
-});
+  function qty(id, d) {
+    const n = (cart[id] || 0) + d;
+    if (n > 99) return;
+    if (n > 0) cart[id] = n;
+    else delete cart[id];
+    render();
+  }
 
-document.getElementById("app").addEventListener("change", e => {
-  const field = e.target.dataset.f;
-  if (field) setForm(field, e.target.value);
-});
+  function setForm(k, v) {
+    form[k] = v;
+    if (k === "bayar") {
+      const hint = document.getElementById("payHint");
+      if (hint) hint.innerHTML = payHintText(v);
+    }
+  }
 
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) updateTrack();
-});
+  function showNote(msg, type = "") {
+    note = msg;
+    noteType = type;
+    const box = document.getElementById("noteBox");
+    if (!box) return;
+    box.innerHTML = note ? `<div class="note${noteType === "ok" ? " ok" : ""}">${esc(note)}</div>` : "";
+  }
 
-setInterval(updateTrack, POLL);
+  async function checkout() {
+    if (sendingOrder) return;
+    const picked = itemsFlat.filter(m => cart[m.id]);
+    if (!picked.length) {
+      showNote("Keranjang masih kosong.");
+      return;
+    }
+    if (!pin || !shippingQuote) {
+      showNote("Pilih titik pengantaran di peta dulu untuk menghitung ongkir.");
+      document.getElementById("mapBlock")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (!shippingQuote.dalam_jangkauan) {
+      showNote(`Lokasi di luar jangkauan pengantaran (maks ${fmtKm(cfg.maks_jarak_km)}).`);
+      document.getElementById("mapBlock")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
 
-render();
-loadMenu();
-updateTrack();
+    const nama = form.nama.trim();
+    const noWa = form.no_wa.trim();
+    const alamat = form.alamat.trim();
+    const catatan = form.catatan.trim();
+    const waDigits = noWa.replace(/[^0-9]/g, "");
+
+    if (!nama || !alamat) {
+      showNote("Nama dan alamat antar wajib diisi.");
+      return;
+    }
+    if (waDigits.length < 8 || waDigits.length > 16) {
+      showNote("Nomor WhatsApp wajib diisi dengan benar.");
+      return;
+    }
+
+    sendingOrder = true;
+    showNote("");
+    updateCartSummary();
+
+    const p_items = picked.map(m => ({ id: Number(m.id), qty: Number(cart[m.id]) }));
+    try {
+      const res = await sbPublic("/rest/v1/rpc/buat_pesanan", {
+        method: "POST",
+        body: JSON.stringify({
+          p_nama: nama,
+          p_alamat: alamat,
+          p_no_wa: noWa,
+          p_catatan: catatan,
+          p_bayar: form.bayar,
+          p_items,
+          p_lat: pin.lat,
+          p_lng: pin.lng
+        })
+      });
+      const serverItems = Array.isArray(res?.items) ? res.items : picked.map(m => ({ nama: m.nama, qty: cart[m.id] }));
+      const resOngkir = Number(res.ongkir ?? shippingQuote.ongkir ?? 0);
+      const resJarak = Number(res.jarak_km ?? shippingQuote.jarak_km ?? 0);
+      myOrders.unshift({
+        id: res.id,
+        total: Number(res.total),
+        ongkir: resOngkir,
+        jarak_km: resJarak,
+        bayar: form.bayar,
+        ringkas: serverItems.map(i => `${i.qty}× ${i.nama}`).join(", "),
+        status: res.status || "menunggu",
+        created_at: res.created_at || new Date().toISOString()
+      });
+      save("ap_orders", myOrders.slice(0, 30));
+      cart = {};
+      form.catatan = "";
+      const catEl = document.getElementById("fCatatan");
+      if (catEl) catEl.value = "";
+      showNote(`Pesanan #${String(res.id).slice(0, 6).toUpperCase()} terkirim! Total ${rp(res.total)} (ongkir ${rp(resOngkir)} · ~${fmtKm(resJarak)}). Pantau statusnya di bagian bawah.`, "ok");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      showNote("Gagal mengirim pesanan: " + e.message);
+      if (/tidak tersedia|valid|jangkauan/i.test(e.message)) loadMenu();
+    } finally {
+      sendingOrder = false;
+      render();
+    }
+  }
+
+  async function updateTrack() {
+    const activeIds = myOrders
+      .filter(o => o.status !== "selesai" && o.status !== "ditolak" && o.id)
+      .map(o => o.id)
+      .slice(0, 20);
+    if (!activeIds.length) return;
+    try {
+      const map = await sbPublic("/rest/v1/rpc/get_status_batch", {
+        method: "POST",
+        body: JSON.stringify({ p_ids: activeIds })
+      });
+      if (map && typeof map === "object") {
+        let changed = false;
+        for (const o of myOrders) {
+          const s = map[o.id];
+          if (s && s !== o.status) {
+            o.status = s;
+            changed = true;
+          }
+        }
+        if (changed) save("ap_orders", myOrders);
+      }
+    } catch (e) {}
+    renderTrack();
+  }
+
+  function renderTrack() {
+    const el = document.getElementById("track");
+    if (!el) return;
+    el.innerHTML = myOrders.length
+      ? myOrders.map(o => {
+          const idx = TRACK.indexOf(o.status);
+          const kmTxt = Number(o.jarak_km) > 0 ? ` · ~${fmtKm(o.jarak_km)}` : "";
+          return `<div class="card">
+            <div class="row"><b>Pesanan #${esc(String(o.id).slice(0, 6).toUpperCase())}</b>${badge(o.status)}</div>
+            <div class="muted">${esc(o.ringkas)} · ${rp(o.total)}${kmTxt}${o.bayar ? " · " + esc(o.bayar) : ""}</div>
+            ${o.status === "ditolak" ? "" : `<div class="bar">${TRACK.map((s, i) => `<i class="${idx >= 0 && i <= idx ? "on" : ""}"></i>`).join("")}</div>`}
+          </div>`;
+        }).join("")
+      : '<p class="muted">Belum ada pesanan di perangkat ini.</p>';
+  }
+
+  function renderMenuSection() {
+    const el = document.getElementById("menuSection");
+    if (!el) return;
+    if (menuLoading) {
+      el.innerHTML = `<div class="ribbon">Menu</div><div class="panel"><p class="muted">Memuat daftar menu…</p></div>`;
+    } else if (menuErr) {
+      el.innerHTML = `<div class="ribbon">Menu</div><div class="panel">
+        <div class="note">Gagal memuat menu: ${esc(menuErr)}</div>
+        <button type="button" class="wide" data-act="reload-menu">Coba lagi</button>
+      </div>`;
+    } else if (!menuGroups.length) {
+      el.innerHTML = `<div class="ribbon">Menu</div><div class="panel"><p class="muted">Menu belum tersedia saat ini.</p></div>`;
+    } else {
+      el.innerHTML = menuGroups.map(c =>
+        `<div class="ribbon">${esc(c.judul)}</div><div class="panel">${c.items.map(m =>
+          `<div class="row item"><span class="nm">${esc(m.nama)}</span>
+           <div class="acts">
+             <span class="price">${rp(m.harga)}</span>
+             ${cart[m.id] ? `<button type="button" class="qb minus" data-act="qty" data-id="${esc(m.id)}" data-d="-1">−</button><b class="cnt">${cart[m.id]}</b>` : ""}
+             <button type="button" class="qb" data-act="qty" data-id="${esc(m.id)}" data-d="1">+</button>
+           </div></div>`
+        ).join("")}</div>`
+      ).join("");
+    }
+  }
+
+  function updateCartSummary() {
+    const picked = itemsFlat.filter(m => cart[m.id]);
+    const cartSection = document.getElementById("cartSection");
+    if (!cartSection) return;
+    if (!picked.length) {
+      cartSection.hidden = true;
+      return;
+    }
+    cartSection.hidden = false;
+
+    const sub = picked.reduce((s, m) => s + Number(m.harga) * cart[m.id], 0);
+    document.getElementById("cartItems").innerHTML = picked.map(m =>
+      `<div class="row"><span>${cart[m.id]}× ${esc(m.nama)}</span><span>${rp(Number(m.harga) * cart[m.id])}</span></div>`
+    ).join("");
+
+    const ongkirVal = document.getElementById("cartOngkirVal");
+    const totalVal = document.getElementById("cartTotalVal");
+    const btn = document.getElementById("checkoutBtn");
+    const tariffInfo = document.getElementById("tariffInfo");
+
+    if (tariffInfo) {
+      tariffInfo.textContent = `Tarif: ${rp(cfg.ongkir_dasar)} untuk ${fmtKm(cfg.jarak_dasar_km)} pertama, lalu ${rp(cfg.tarif_per_km)}/km (dibulatkan ke atas per ${fmtStep(cfg.pembulatan_km)}). Maks ${fmtKm(cfg.maks_jarak_km)}. Estimasi jarak memakai garis lurus × ${String(cfg.faktor_jalan).replace(".", ",")}.`;
+    }
+
+    if (!pin || !shippingQuote) {
+      ongkirVal.textContent = "Pilih titik di peta";
+      totalVal.textContent = `${rp(sub)} + ongkir`;
+      btn.disabled = sendingOrder;
+      btn.textContent = sendingOrder ? "Mengirim pesanan…" : "Pilih titik antar di peta";
+    } else if (!shippingQuote.dalam_jangkauan) {
+      ongkirVal.textContent = "Di luar jangkauan";
+      totalVal.textContent = "—";
+      btn.disabled = true;
+      btn.textContent = "Lokasi di luar jangkauan";
+    } else {
+      ongkirVal.textContent = `${rp(shippingQuote.ongkir)} (~${fmtKm(shippingQuote.jarak_km)})`;
+      totalVal.textContent = rp(sub + shippingQuote.ongkir);
+      btn.disabled = sendingOrder;
+      btn.textContent = sendingOrder ? "Mengirim pesanan…" : "Pesan sekarang";
+    }
+
+    updateMapInfo();
+    updateMapControls();
+    ensureMap();
+  }
+
+  function render() {
+    const ht = document.getElementById("heroTagline");
+    if (ht) ht.textContent = `Pesan Antar · Ongkir mulai ${rp(cfg.ongkir_dasar)} · Maks ${fmtKm(cfg.maks_jarak_km)}`;
+    showNote(note, noteType);
+    renderMenuSection();
+
+    const fNama = document.getElementById("fNama");
+    if (fNama && fNama.value !== form.nama) fNama.value = form.nama;
+    const fWa = document.getElementById("fWa");
+    if (fWa && fWa.value !== form.no_wa) fWa.value = form.no_wa;
+    const fAlamat = document.getElementById("fAlamat");
+    if (fAlamat && fAlamat.value !== form.alamat) fAlamat.value = form.alamat;
+    const fCatatan = document.getElementById("fCatatan");
+    if (fCatatan && fCatatan.value !== form.catatan) fCatatan.value = form.catatan;
+    const fBayar = document.getElementById("fBayar");
+    if (fBayar && fBayar.value !== form.bayar) fBayar.value = form.bayar;
+    const hint = document.getElementById("payHint");
+    if (hint) hint.innerHTML = payHintText(form.bayar);
+
+    updateCartSummary();
+    renderTrack();
+  }
+
+  pelEl.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const act = b.dataset.act;
+    if (act === "qty") qty(Number(b.dataset.id), Number(b.dataset.d));
+    else if (act === "checkout") checkout();
+    else if (act === "reload-menu") loadMenu();
+    else if (act === "use-gps") useGps();
+    else if (act === "center-outlet") centerOutlet();
+    else if (act === "search-map") searchMap();
+    else if (act === "pick-geo") {
+      const r = mapSearchResults[Number(b.dataset.i)];
+      if (r) {
+        mapSearchResults = [];
+        renderMapResults();
+        setPin(Number(r.lat), Number(r.lon), (r.display_name || "").split(",")[0] || "Hasil pencarian", true);
+      }
+    }
+  });
+
+  pelEl.addEventListener("keydown", e => {
+    if (e.target.id === "mapQuery" && e.key === "Enter") {
+      e.preventDefault();
+      searchMap();
+    }
+  });
+
+  pelEl.addEventListener("input", e => {
+    const field = e.target.dataset.f;
+    if (field) setForm(field, e.target.value);
+  });
+
+  pelEl.addEventListener("change", e => {
+    const field = e.target.dataset.f;
+    if (field) setForm(field, e.target.value);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) updateTrack();
+  });
+
+  setInterval(updateTrack, POLL);
+
+  loadLeaflet();
+  render();
+  loadMenu();
+  updateTrack();
+}
+
+// =====================================================================
+// HALAMAN DAPUR & DRIVER (terpisah lewat #dapur / #driver)
+// =====================================================================
+function initStaff(role) {
+  document.getElementById("pelangganPage")?.remove();
+  const staffEl = document.getElementById("staffPage");
+  staffEl.hidden = false;
+
+  const isDapur = role === "dapur";
+  const BASE_TITLE = isDapur
+    ? "Dapur · Ayam Penyet Mbak Mumun"
+    : "Driver · Ayam Penyet Mbak Mumun";
+  const LOGIN_DESC = isDapur
+    ? "Halaman ini khusus staf dapur."
+    : "Halaman ini khusus driver pengantaran.";
+
+  document.title = BASE_TITLE;
+  document.getElementById("brandSub").textContent = isDapur ? "Mode Dapur" : "Mode Driver";
+  document.getElementById("staffRibbon").textContent = isDapur ? "Dapur Mbak Mumun" : "Driver Pengantaran";
+  document.getElementById("siteFoot").textContent = isDapur
+    ? "Ayam Penyet Mbak Mumun · Halaman Khusus Dapur"
+    : "Ayam Penyet Mbak Mumun · Halaman Khusus Driver";
+
+  let staff = load("ap_staff", { token: null, refresh: null, email: "" });
+  let staffOrders = [];
+  let staffMsg = "";
+  let staffTab = "aktif";
+  let staffBusyId = null;
+  let staffLoginBusy = false;
+  let lastSyncAt = "";
+
+  const waHref = raw => {
+    let d = String(raw || "").replace(/[^0-9]/g, "");
+    if (!d) return "";
+    if (d.startsWith("0")) d = "62" + d.slice(1);
+    else if (!d.startsWith("62")) d = "62" + d;
+    return d.length >= 9 ? `https://wa.me/${d}` : "";
+  };
+  const mapsDirHref = (lat, lng) => {
+    const la = Number(lat), ln = Number(lng);
+    if (!Number.isFinite(la) || !Number.isFinite(ln)) return "";
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${la},${ln}`)}`;
+  };
+  const wibDateStr = d => {
+    const dt = d instanceof Date ? d : new Date(d);
+    if (isNaN(dt.getTime())) return "";
+    return new Date(dt.getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+  };
+  const todayWibStartIso = () => new Date(`${wibDateStr(new Date())}T00:00:00+07:00`).toISOString();
+  const byOldest = (a, b) => new Date(a.created_at) - new Date(b.created_at);
+  const byNewest = (a, b) => new Date(b.created_at) - new Date(a.created_at);
+
+  async function authCall(grant, body) {
+    const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=${grant}`, {
+      method: "POST",
+      headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const txt = await r.text();
+    let d = {};
+    try { d = txt ? JSON.parse(txt) : {}; } catch (e) { d = {}; }
+    if (!r.ok) throw new Error(d.error_description || d.msg || "Gagal masuk");
+    return d;
+  }
+
+  function saveStaff(d) {
+    staff = {
+      token: d.access_token,
+      refresh: d.refresh_token,
+      email: d.user?.email || staff.email
+    };
+    save("ap_staff", staff);
+  }
+
+  function logout() {
+    staff = { token: null, refresh: null, email: "" };
+    save("ap_staff", staff);
+    staffOrders = [];
+    staffMsg = "";
+    staffBusyId = null;
+    lastSyncAt = "";
+    document.title = BASE_TITLE;
+    render();
+  }
+
+  async function sbStaff(path, opts = {}, retry = true) {
+    const headers = { apikey: SB_KEY, "Content-Type": "application/json", ...(opts.headers || {}) };
+    if (staff.token) headers.Authorization = `Bearer ${staff.token}`;
+
+    const r = await fetch(SB_URL + path, { ...opts, headers });
+    const txt = await r.text();
+    let data = null;
+    if (txt) {
+      try { data = JSON.parse(txt); } catch (e) { data = null; }
+    }
+
+    if (r.status === 401 && retry && staff.refresh) {
+      try {
+        saveStaff(await authCall("refresh_token", { refresh_token: staff.refresh }));
+      } catch (e) {
+        logout();
+        const err = new Error("Sesi habis, silakan masuk lagi.");
+        err.status = 401;
+        throw err;
+      }
+      return sbStaff(path, opts, false);
+    }
+
+    if (!r.ok) {
+      const fallbackMsg = txt && !data ? `Server error (${r.status})` : (r.statusText || `HTTP ${r.status}`);
+      const err = new Error(data?.message || data?.msg || data?.error_description || fallbackMsg);
+      err.status = r.status;
+      throw err;
+    }
+    return data;
+  }
+
+  async function doLogin(e) {
+    if (e) e.preventDefault();
+    if (staffLoginBusy) return;
+    const em = (document.getElementById("em")?.value || "").trim();
+    const pw = document.getElementById("pw")?.value || "";
+    if (!em || !pw) {
+      staffMsg = "Email dan password wajib diisi.";
+      render();
+      return;
+    }
+    staffLoginBusy = true;
+    staffMsg = "";
+    render();
+    let ok = false;
+    try {
+      saveStaff(await authCall("password", { email: em, password: pw }));
+      staffMsg = "";
+      ok = true;
+    } catch (err) {
+      staffMsg = "Login gagal: " + err.message;
+    } finally {
+      staffLoginBusy = false;
+      render();
+      if (ok && staff.token) loadOrders();
+    }
+  }
+
+  async function loadOrders() {
+    if (!staff.token) return;
+    try {
+      const startUtc = todayWibStartIso();
+      const path = `/rest/v1/orders?select=*&or=(status.in.(menunggu,diterima,dimasak,siap,diantar),created_at.gte.${startUtc})&order=created_at.desc&limit=200`;
+      const rows = await sbStaff(path);
+      if (!staff.token) return;
+      staffOrders = Array.isArray(rows) ? rows : [];
+      staffMsg = "";
+      lastSyncAt = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } catch (e) {
+      staffMsg = "Gagal memuat pesanan: " + e.message;
+    }
+    drawList();
+  }
+
+  async function setStatus(id, s, confirmMsg) {
+    if (staffBusyId) return;
+    if (confirmMsg && !window.confirm(confirmMsg)) return;
+    staffBusyId = id;
+    drawList();
+    let err = "";
+    try {
+      await sbStaff("/rest/v1/rpc/ubah_status_pesanan", {
+        method: "POST",
+        body: JSON.stringify({ p_id: id, p_status: s })
+      });
+    } catch (e) {
+      err = e.message;
+    } finally {
+      staffBusyId = null;
+    }
+    await loadOrders();
+    if (err) {
+      staffMsg = "Gagal mengubah status: " + err;
+      drawList();
+    }
+  }
+
+  function sCard(o, acts) {
+    const jam = new Date(o.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    const waUrl = waHref(o.no_wa);
+    const mapsUrl = mapsDirHref(o.lat, o.lng);
+    const items = Array.isArray(o.items) ? o.items : [];
+    const ongkirInfo = Number(o.ongkir) > 0 ? ` · Ongkir ${rp(o.ongkir)}` : "";
+    const jarakInfo = Number(o.jarak_km) > 0 ? ` · ~${fmtKm(o.jarak_km)}` : "";
+    const isCash = String(o.bayar || "").toLowerCase() === "cash";
+    return `<div class="card">
+      <div class="row"><b>#${esc(String(o.id).slice(0, 6).toUpperCase())} · ${esc(o.nama)}</b>${badge(o.status)}</div>
+      <div class="muted">${esc(jam)} · ${esc(o.alamat)} · <span class="pay-tag${isCash ? " cash" : ""}">${esc(o.bayar)}</span>${esc(ongkirInfo)}${esc(jarakInfo)}</div>
+      ${o.catatan ? `<div class="catatan-box"><b>Catatan:</b> ${esc(o.catatan)}</div>` : ""}
+      <ul>${items.map(i => `<li>${Number(i.qty || 0)}× ${esc(i.nama)}</li>`).join("")}</ul>
+      <div class="row wrap-row">
+        <b>${rp(o.total)}</b>
+        <div class="acts">
+          ${mapsUrl ? `<a class="maps-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">Buka Maps</a>` : ""}
+          ${waUrl ? `<a class="wa-link" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer">Hubungi WA</a>` : ""}
+          ${acts}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function drawList() {
+    const el = document.getElementById("list");
+    if (!el) return;
+    const dis = id => (staffBusyId === id ? " disabled" : "");
+    const msg = staffMsg ? `<div class="note">${esc(staffMsg)}</div>` : "";
+    let stats = "", tabs = "", body = "";
+
+    if (isDapur) {
+      const menunggu = staffOrders.filter(o => o.status === "menunggu");
+      const diproses = staffOrders.filter(o => ["diterima", "dimasak"].includes(o.status));
+      const aktif = staffOrders.filter(o => ["menunggu", "diterima", "dimasak"].includes(o.status)).sort(byOldest);
+      const riwayat = staffOrders.filter(o => ["siap", "diantar", "selesai", "ditolak"].includes(o.status)).sort(byNewest);
+
+      document.title = aktif.length ? `(${aktif.length}) ${BASE_TITLE}` : BASE_TITLE;
+      stats = `<div class="stats">
+        <div class="stat"><b>${menunggu.length}</b><span>Menunggu</span></div>
+        <div class="stat"><b>${diproses.length}</b><span>Diproses</span></div>
+        <div class="stat"><b>${riwayat.length}</b><span>Riwayat</span></div>
+      </div>`;
+      tabs = `<div class="subtabs">
+        <button type="button" data-sub="aktif" class="${staffTab === "aktif" ? "on" : ""}">Aktif (${aktif.length})</button>
+        <button type="button" data-sub="riwayat" class="${staffTab === "riwayat" ? "on" : ""}">Riwayat hari ini (${riwayat.length})</button>
+      </div>`;
+      if (staffTab === "aktif") {
+        body = aktif.map(o => sCard(o, o.status === "menunggu"
+          ? `<button type="button" data-act="status" data-id="${esc(o.id)}" data-s="diterima"${dis(o.id)}>Terima</button><button type="button" class="ghost" data-act="status" data-id="${esc(o.id)}" data-s="ditolak" data-confirm="Yakin tolak pesanan #${esc(String(o.id).slice(0, 6).toUpperCase())}?"${dis(o.id)}>Tolak</button>`
+          : o.status === "diterima"
+          ? `<button type="button" data-act="status" data-id="${esc(o.id)}" data-s="dimasak"${dis(o.id)}>Mulai masak</button>`
+          : `<button type="button" data-act="status" data-id="${esc(o.id)}" data-s="siap"${dis(o.id)}>Siap diantar</button>`)).join("")
+          || '<p class="muted">Belum ada pesanan masuk.</p>';
+      } else {
+        body = riwayat.map(o => sCard(o, "")).join("") || '<p class="muted">Belum ada riwayat hari ini.</p>';
+      }
+    } else {
+      const siap = staffOrders.filter(o => o.status === "siap").sort(byOldest);
+      const jalan = staffOrders.filter(o => o.status === "diantar").sort(byOldest);
+      const selesai = staffOrders.filter(o => o.status === "selesai").sort(byNewest);
+      const aktifCount = siap.length + jalan.length;
+
+      document.title = aktifCount ? `(${aktifCount}) ${BASE_TITLE}` : BASE_TITLE;
+      stats = `<div class="stats">
+        <div class="stat"><b>${siap.length}</b><span>Siap Ambil</span></div>
+        <div class="stat"><b>${jalan.length}</b><span>Diantar</span></div>
+        <div class="stat"><b>${selesai.length}</b><span>Selesai</span></div>
+      </div>`;
+      tabs = `<div class="subtabs">
+        <button type="button" data-sub="aktif" class="${staffTab === "aktif" ? "on" : ""}">Aktif (${aktifCount})</button>
+        <button type="button" data-sub="riwayat" class="${staffTab === "riwayat" ? "on" : ""}">Selesai hari ini (${selesai.length})</button>
+      </div>`;
+      if (staffTab === "aktif") {
+        body = `<h3>Siap diambil</h3>${siap.map(o => sCard(o, `<button type="button" data-act="status" data-id="${esc(o.id)}" data-s="diantar"${dis(o.id)}>Ambil</button>`)).join("") || '<p class="muted">Belum ada order siap diantar.</p>'}`
+          + `<h3>Sedang diantar</h3>${jalan.map(o => sCard(o, `<button type="button" data-act="status" data-id="${esc(o.id)}" data-s="selesai"${dis(o.id)}>Selesai antar</button>`)).join("") || '<p class="muted">Tidak ada pengantaran.</p>'}`;
+      } else {
+        const totalOngkir = selesai.reduce((s, o) => s + Number(o.ongkir || 0), 0);
+        const totalCash = selesai
+          .filter(o => String(o.bayar || "").toLowerCase() === "cash")
+          .reduce((s, o) => s + Number(o.total || 0), 0);
+        const summary = selesai.length
+          ? `<div class="summary-strip">Rekap hari ini: ${selesai.length} antar · Ongkir ${rp(totalOngkir)} · Setoran Cash ${rp(totalCash)}</div>`
+          : "";
+        body = summary + (selesai.map(o => sCard(o, "")).join("") || '<p class="muted">Belum ada pengantaran selesai hari ini.</p>');
+      }
+    }
+
+    const sync = lastSyncAt ? `<p class="sync-line">Update terakhir: ${esc(lastSyncAt)}</p>` : "";
+    el.innerHTML = msg + stats + tabs + body + sync;
+  }
+
+  function loginHTML() {
+    return `<form id="loginForm">
+      ${staffMsg ? `<div class="note">${esc(staffMsg)}</div>` : ""}
+      <p class="muted">${esc(LOGIN_DESC)} Masuk dengan akun staf yang sudah dibuat di Supabase.</p>
+      <label>Email<input id="em" type="email" autocomplete="username" required></label>
+      <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="wide"${staffLoginBusy ? " disabled" : ""}>${staffLoginBusy ? "Memeriksa…" : "Masuk"}</button>
+    </form>`;
+  }
+
+  function render() {
+    const el = document.getElementById("staffPanel");
+    if (!el) return;
+    el.innerHTML = staff.token
+      ? `<div class="row wrap-row">
+           <span class="muted">Masuk sebagai ${esc(staff.email || "staf")}</span>
+           <div class="acts">
+             <button type="button" class="ghost sm" data-act="reload-orders">Muat ulang</button>
+             <button type="button" class="ghost sm" data-act="logout">Keluar</button>
+           </div>
+         </div>
+         <div id="list"></div>`
+      : loginHTML();
+    if (staff.token) drawList();
+  }
+
+  staffEl.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.sub) {
+      staffTab = b.dataset.sub;
+      drawList();
+      return;
+    }
+    const act = b.dataset.act;
+    if (act === "reload-orders") loadOrders();
+    else if (act === "logout") logout();
+    else if (act === "status") setStatus(b.dataset.id, b.dataset.s, b.dataset.confirm || "");
+  });
+
+  staffEl.addEventListener("submit", e => {
+    if (e.target.id === "loginForm") doLogin(e);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && staff.token) loadOrders();
+  });
+
+  setInterval(() => {
+    if (staff.token) loadOrders();
+  }, POLL);
+
+  render();
+  if (staff.token) loadOrders();
+}
+
+if (PAGE === "pelanggan") initPelanggan();
+else initStaff(PAGE);
 </script>
 </body>
 </html>
