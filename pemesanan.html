@@ -18,7 +18,8 @@ body{margin:0;min-height:100%;color:var(--ink);font:16px/1.45 Nunito,system-ui,-
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--red-d)}
 .wrap{max-width:560px;margin:0 auto;padding:12px}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--red-d);border-bottom:4px solid var(--gold);box-shadow:0 4px 0 var(--line)}
-.brand{font-family:Pacifico,cursive;font-size:22px;color:#fff3d6;text-align:center;padding-top:6px;text-shadow:0 2px 0 var(--line)}
+.brand{font-family:Pacifico,cursive;font-size:22px;color:#fff3d6;text-align:center;padding:10px 0 12px;text-shadow:0 2px 0 var(--line)}
+header.staff-on .brand{padding:6px 0 0}
 .brand span{color:var(--gold)}
 .tabs{display:flex;gap:8px;padding:10px 0 12px}
 .tabs button{flex:1;background:transparent;color:#fff3d6;box-shadow:inset 0 0 0 2px #fff3d6;font-family:"Lilita One",Nunito,sans-serif;font-size:15px;letter-spacing:.5px;padding:8px 6px}
@@ -87,10 +88,10 @@ textarea{min-height:66px;resize:vertical}
 </style>
 </head>
 <body>
-<header>
+<header id="siteHeader">
   <div class="wrap">
     <div class="brand">Ayam Penyet <span>Mbak Mumun</span></div>
-    <nav class="tabs" id="navTabs">
+    <nav class="tabs" id="navTabs" hidden>
       <button type="button" data-v="pelanggan">Pelanggan</button>
       <button type="button" data-v="dapur">Dapur</button>
       <button type="button" data-v="driver">Driver</button>
@@ -192,10 +193,18 @@ let cfg = {
   maks_jarak_km: 8
 };
 
-let view = "pelanggan";
+const stafParam = (new URLSearchParams(location.search).get("staf") || "").trim().toLowerCase();
+const isStaffMode = ["1", "true", "ya", "dapur", "driver", "pelanggan"].includes(stafParam);
+let view = !isStaffMode
+  ? "pelanggan"
+  : stafParam === "driver"
+  ? "driver"
+  : stafParam === "pelanggan"
+  ? "pelanggan"
+  : "dapur";
 let menuGroups = [];
 let itemsFlat = [];
-let menuLoading = true;
+let menuLoading = false;
 let menuErr = "";
 
 let cart = {};
@@ -673,13 +682,22 @@ async function doLogin(e) {
 }
 
 function go(v) {
+  if (!isStaffMode && v !== "pelanggan") v = "pelanggan";
   view = v;
   note = "";
   noteType = "";
+  if (isStaffMode) {
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set("staf", v);
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
   render();
   if (v === "pelanggan") {
     if (!itemsFlat.length && !menuLoading) loadMenu();
     if (Object.keys(cart).length) ensureMap();
+    updateTrack();
   } else if (staff.token) {
     loadOrders();
   }
@@ -927,7 +945,7 @@ function renderPelanggan() {
 
 // ----- Staf: Dapur & Driver -----
 async function loadOrders() {
-  if (!staff.token) return;
+  if (!isStaffMode || !staff.token) return;
   try {
     const startUtc = todayWibStartIso();
     const path = `/rest/v1/orders?select=*&or=(status.in.(menunggu,diterima,dimasak,siap,diantar),created_at.gte.${startUtc})&order=created_at.desc&limit=200`;
@@ -943,6 +961,7 @@ async function loadOrders() {
 }
 
 function updateTabBadges() {
+  if (!isStaffMode) return;
   const dCount = staff.token ? staffOrders.filter(o => ["menunggu", "diterima", "dimasak"].includes(o.status)).length : 0;
   const drCount = staff.token ? staffOrders.filter(o => ["siap", "diantar"].includes(o.status)).length : 0;
   const dBtn = document.querySelector('#navTabs button[data-v="dapur"]');
@@ -1070,8 +1089,15 @@ function renderStaff() {
 }
 
 function render() {
-  document.querySelectorAll("#navTabs button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
-  updateTabBadges();
+  if (!isStaffMode && view !== "pelanggan") view = "pelanggan";
+  const hdr = document.getElementById("siteHeader");
+  const nav = document.getElementById("navTabs");
+  if (hdr) hdr.classList.toggle("staff-on", isStaffMode);
+  if (nav) nav.hidden = !isStaffMode;
+  if (isStaffMode) {
+    document.querySelectorAll("#navTabs button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
+    updateTabBadges();
+  }
   const pv = document.getElementById("pelangganView");
   const sv = document.getElementById("staffView");
   pv.hidden = view !== "pelanggan";
@@ -1088,7 +1114,7 @@ document.getElementById("navTabs").addEventListener("click", e => {
 document.getElementById("app").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
-  if (b.dataset.sub && (view === "dapur" || view === "driver")) {
+  if (isStaffMode && b.dataset.sub && (view === "dapur" || view === "driver")) {
     staffTab[view] = b.dataset.sub;
     drawStaff();
     return;
@@ -1136,12 +1162,16 @@ document.getElementById("app").addEventListener("submit", e => {
 
 setInterval(() => {
   if (view === "pelanggan") updateTrack();
-  else if (staff.token) loadOrders();
+  else if (isStaffMode && staff.token) loadOrders();
 }, POLL);
 
 render();
-loadMenu();
-updateTrack();
+if (view === "pelanggan") {
+  loadMenu();
+  updateTrack();
+} else if (isStaffMode && staff.token) {
+  loadOrders();
+}
 </script>
 </body>
 </html>
