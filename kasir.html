@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kasir Ayam Penyet Mbak Mumun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#D62D20;--sambal:#8C1D18;--orange:#F5892B;--cream:#FFF1D2;--paper:#FFFBF1;--ink:#3A1810;--line:#E39A3B;--light:#FFF6E0;
+  --display:'Lilita One',Nunito,system-ui,sans-serif;--body:Nunito,system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px;font-family:var(--body);color:var(--ink);
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.1) 0 16px,transparent 16px 32px),
+             repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 16px,transparent 16px 32px),var(--red)}
+button,input{font-family:var(--body)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+h2{margin:0;font:400 24px/1.1 var(--display);color:var(--red)}
+hr{border:0;border-top:2px dashed var(--line);margin:8px 0}
+
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:var(--cream);
+  border:3px solid var(--sambal);border-radius:18px;padding:12px 18px;box-shadow:0 6px 0 var(--sambal)}
+.top h1{margin:0;font:400 clamp(26px,4vw,40px)/1.05 var(--display);color:var(--red);
+  text-shadow:0 2px 0 var(--sambal),0 -1px 0 var(--sambal),1px 0 0 var(--sambal),-1px 0 0 var(--sambal)}
+.top p{margin:4px 0 0;font-weight:800;font-size:14px}
+.st{display:flex;gap:10px;flex-wrap:wrap}
+.st div{background:var(--red);color:var(--light);border-radius:12px;padding:8px 14px;min-width:150px}
+.st b{display:block;font:400 22px/1.1 var(--display)}
+.st span{font-size:12px;font-weight:700}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:860px){.app{grid-template-columns:1fr}}
+.menu{background:var(--cream);border:3px dashed var(--line);border-radius:18px;padding:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button{font:400 18px var(--display);background:var(--orange);color:var(--light);border:2px solid var(--sambal);
+  border-radius:999px;padding:6px 16px;cursor:pointer;box-shadow:0 3px 0 var(--sambal)}
+.tabs button.on{background:var(--red);box-shadow:0 1px 0 var(--sambal);transform:translateY(2px)}
+.grid,#menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.item{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:88px;padding:12px;text-align:left;
+  color:var(--ink);background:var(--paper);border:2px dashed var(--line);border-radius:14px;cursor:pointer}
+.item b{font-size:16px;line-height:1.2}
+.item .pr{align-self:flex-start;background:var(--red);color:var(--light);font-weight:800;font-size:14px;border-radius:6px;padding:3px 8px}
+.item:active{transform:scale(.97)}
+.empty{grid-column:1/-1;opacity:.7;text-align:center;padding:24px 8px;margin:0}
+
+.struk{position:relative;background:var(--paper);color:var(--ink);border-radius:8px 8px 0 0;padding:16px 16px 26px;
+  margin-bottom:12px;box-shadow:0 8px 0 rgba(58,24,16,.3)}
+.struk::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;
+  background:linear-gradient(135deg,var(--paper) 25%,transparent 25%) -6px 0/12px 12px,
+             linear-gradient(225deg,var(--paper) 25%,transparent 25%) -6px 0/12px 12px}
+.head{display:flex;justify-content:space-between;align-items:center}
+.ghost{background:none;border:0;color:var(--sambal);font:800 15px var(--body);text-decoration:underline;cursor:pointer;padding:6px;display:block}
+.ln{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ln small{display:block;opacity:.75;font-weight:700}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:30px;height:30px;border-radius:50%;border:2px solid var(--sambal);background:var(--orange);color:#fff;font:800 18px var(--body);cursor:pointer;padding:0}
+.qty span{min-width:22px;text-align:center;font-weight:800}
+.sub{min-width:76px;text-align:right;font-weight:800}
+.tot{display:flex;justify-content:space-between;font:400 24px var(--display);color:var(--red);margin:12px 0}
+.go{width:100%;font:400 20px var(--display);background:var(--red);color:var(--light);border:0;border-bottom:4px solid var(--sambal);
+  border-radius:14px;padding:12px;cursor:pointer;margin-top:8px}
+.go:disabled{opacity:.45;cursor:not-allowed}
+
+.pay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(40,8,4,.6);z-index:10}
+.pay.on{display:flex}
+.sheet{width:min(380px,100%);max-height:100%;overflow:auto;background:var(--cream);border:3px solid var(--sambal);
+  border-radius:18px;padding:18px;box-shadow:0 8px 0 var(--sambal)}
+.sheet label{display:block;font-weight:800;margin-top:8px}
+.sheet input{display:block;width:100%;margin-top:4px;font:800 22px var(--body);padding:10px;border-radius:10px;
+  border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+.big{margin:0;text-align:center;font:400 40px/1.1 var(--display);color:var(--red)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.seg button,.quick button{font:800 15px var(--body);color:var(--ink);background:var(--paper);border:2px dashed var(--line);border-radius:10px;padding:10px;cursor:pointer}
+.seg button.on{background:var(--red);color:var(--light);border:2px solid var(--sambal)}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}
+.chg{text-align:center;font:400 22px/1.2 var(--display);color:var(--sambal);margin:8px 0}
+.perr{color:var(--sambal);font-weight:800;min-height:1.2em;margin:6px 0;text-align:center}
+.rc{background:var(--paper);border-radius:8px;padding:12px;margin:10px 0}
+.rc h4{margin:0;text-align:center;font:400 20px var(--display);color:var(--red)}
+.ct{text-align:center;font-size:13px;margin:2px 0 8px;opacity:.8}
+.r{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.r.b{font-weight:800}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div><h1>Ayam Penyet Mbak Mumun</h1><p id="clock"></p></div>
+  <div class="st" id="st"></div>
+</header>
+
+<main class="app" id="app" hidden>
+  <section class="menu">
+    <div class="tabs" id="tabs"></div>
+    <div id="menu"></div>
+  </section>
+  <aside class="struk">
+    <div class="head"><h2>Pesanan</h2><button class="ghost" id="clear">Kosongkan</button></div>
+    <div id="lines"></div>
+    <div class="tot"><span>Total</span><span id="total">Rp 0</span></div>
+    <button class="go" id="bayar" disabled>Bayar</button>
+    <button class="ghost" id="logout">Keluar</button>
+  </aside>
+</main>
+
+<div class="pay on" id="lock">
+  <form class="sheet" id="loginForm">
+    <h2>Masuk kasir</h2>
+    <label>Email<input id="email" type="email" required></label>
+    <label>Password<input id="password" type="password" required></label>
+    <p class="perr" id="lerr"></p>
+    <button class="go">Masuk</button>
+  </form>
+</div>
+
+<div class="pay" id="pay"><div class="sheet" id="sheet"></div></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
+
+// ===== ISI DUA NILAI INI dari Supabase > Project Settings > API =====
+const SUPABASE_URL = 'https://gfiaornifydpwkmcyocs.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_YGECGPcPz9HpoCjaDzIv9g_WZWcGN4z';
+// ====================================================================
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+const total = () => Object.values(cart).reduce((s, i) => s + i.m.harga * i.q, 0);
+
+let MENU = [], TABS = [], tab = 0, cart = {}, pay = null, st = { n: 0, o: 0 }, started = false;
+
+// ----- Login -----
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  $('lerr').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+  if (error) $('lerr').textContent = 'Email atau password salah';
+};
+$('logout').onclick = () => sb.auth.signOut();
+
+sb.auth.onAuthStateChange((_event, session) => {
+  if (session && !started) { started = true; start(); }
+  if (!session) { started = false; stop(); }
+});
+
+async function start() {
+  $('lock').classList.remove('on');
+  $('app').hidden = false;
+  const [{ data: m, error: e1 }, { data: s, error: e2 }] = await Promise.all([
+    sb.from('menu').select('id, kategori, nama, harga').eq('aktif', true).order('urutan'),
+    sb.rpc('statistik_hari_ini')
+  ]);
+  if (e1 || e2) { $('menu').innerHTML = `<p class="empty">Gagal memuat: ${(e1 || e2).message}</p>`; return; }
+  MENU = m; st = s; TABS = [...new Set(m.map(x => x.kategori))];
+  render(); renderStats();
+}
+
+function stop() {
+  cart = {}; pay = null;
+  $('pay').classList.remove('on');
+  $('app').hidden = true;
+  $('lock').classList.add('on');
+}
+
+// ----- Menu & keranjang -----
+function render() {
+  $('tabs').innerHTML = TABS.map((k, i) => `<button data-i="${i}" class="${i === tab ? 'on' : ''}">${k}</button>`).join('');
+  $('menu').innerHTML = MENU.filter(m => m.kategori === TABS[tab])
+    .map(m => `<button class="item" data-id="${m.id}"><b>${m.nama}</b><span class="pr">${rp(m.harga)}</span></button>`).join('');
+  const ids = Object.keys(cart);
+  $('lines').innerHTML = ids.length ? ids.map(id => {
+    const i = cart[id];
+    return `<div class="ln"><div><b>${i.m.nama}</b><small>${rp(i.m.harga)}</small></div>
+      <div class="qty"><button data-id="${id}" data-d="-1">−</button><span>${i.q}</span><button data-id="${id}" data-d="1">+</button></div>
+      <span class="sub">${rp(i.m.harga * i.q)}</span></div>`;
+  }).join('') : '<p class="empty">Belum ada pesanan. Ketuk menu di kiri untuk menambah.</p>';
+  $('total').textContent = rp(total());
+  $('bayar').textContent = 'Bayar ' + rp(total());
+  $('bayar').disabled = !ids.length;
+}
+
+function add(id) {
+  const m = MENU.find(x => x.id === id);
+  (cart[id] ||= { m, q: 0 }).q++;
+  render();
+}
+function chg(id, d) {
+  if (!cart[id]) return;
+  cart[id].q += d;
+  if (cart[id].q <= 0) delete cart[id];
+  render();
+}
+
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = +b.dataset.i; render(); } };
+$('menu').onclick = e => { const b = e.target.closest('button'); if (b) add(b.dataset.id); };
+$('lines').onclick = e => { const b = e.target.closest('button'); if (b) chg(b.dataset.id, +b.dataset.d); };
+$('clear').onclick = () => { cart = {}; render(); };
+
+function renderStats() {
+  $('st').innerHTML = `<div><b>${st.n}</b><span>Transaksi hari ini</span></div><div><b>${rp(st.o)}</b><span>Omzet hari ini</span></div>`;
+}
+function tick() {
+  $('clock').textContent = new Date().toLocaleString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+}
+tick();
+setInterval(tick, 30000);
+
+// ----- Pembayaran -----
+$('bayar').onclick = () => {
+  pay = { metode: 'Tunai', received: 0, busy: false, err: '', receipt: null };
+  $('pay').classList.add('on');
+  payView();
+};
+
+function payView() {
+  if (pay.receipt) { $('sheet').innerHTML = receiptHtml(pay.receipt); return; }
+  const t = total();
+  const q = [...new Set([t, 20000, 50000, 100000])].filter(v => v >= t);
+  $('sheet').innerHTML = `
+    <p class="big">${rp(t)}</p>
+    <div class="seg">${['Tunai', 'QRIS', 'Transfer'].map(m => `<button data-m="${m}" class="${m === pay.metode ? 'on' : ''}">${m}</button>`).join('')}</div>
+    ${pay.metode === 'Tunai' ? `
+      <label>Uang diterima<input id="rcv" type="number" inputmode="numeric" value="${pay.received || ''}"></label>
+      <div class="quick">${q.map(v => `<button data-q="${v}">${v === t ? 'Uang pas' : rp(v)}</button>`).join('')}</div>
+      <p class="chg" id="chg"></p>` : ''}
+    <p class="perr">${pay.err}</p>
+    <button class="go" id="ok">Selesaikan pembayaran</button>
+    <button class="ghost" id="cancel">Batal</button>`;
+  updatePay();
+}
+
+function updatePay() {
+  const ok = $('ok');
+  if (!ok) return;
+  const t = total();
+  if (pay.metode === 'Tunai') {
+    $('chg').textContent = pay.received >= t ? 'Kembalian ' + rp(pay.received - t) : 'Kurang ' + rp(t - pay.received);
+    ok.disabled = pay.received < t;
+  } else ok.disabled = false;
+  if (pay.busy) ok.disabled = true;
+  ok.textContent = pay.busy ? 'Menyimpan…' : 'Selesaikan pembayaran';
+}
+
+$('sheet').addEventListener('input', e => {
+  if (e.target.id === 'rcv') { pay.received = +e.target.value || 0; updatePay(); }
+});
+$('sheet').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.m) { pay.metode = b.dataset.m; pay.received = 0; payView(); }
+  else if (b.dataset.q) { pay.received = +b.dataset.q; payView(); }
+  else if (b.id === 'ok') finish();
+  else if (b.id === 'cancel' || b.id === 'done') closePay();
+});
+
+function closePay() {
+  pay = null;
+  $('pay').classList.remove('on');
+}
+
+async function finish() {
+  pay.busy = true;
+  updatePay();
+  const lines = Object.entries(cart).map(([id, i]) => ({ id, qty: i.q }));
+  const items = Object.values(cart).map(i => ({ nama: i.m.nama, qty: i.q, sub: i.m.harga * i.q }));
+  const metode = pay.metode;
+  const { data, error } = await sb.rpc('buat_transaksi', { p_metode: metode, p_bayar: pay.received, p_items: lines });
+  pay.busy = false;
+  if (error) { pay.err = error.message; payView(); return; }
+
+  st = { n: st.n + 1, o: st.o + data.total };
+  renderStats();
+  cart = {};
+  render();
+  pay.err = '';
+  pay.receipt = { ...data, metode, items, tgl: new Date() };
+  payView();
+}
+
+function receiptHtml(r) {
+  return `<h2>Pembayaran berhasil</h2>
+    <div class="rc"><h4>Ayam Penyet Mbak Mumun</h4>
+    <p class="ct">${r.tgl.toLocaleString('id-ID')}<br>No. ${r.id}</p>
+    ${r.items.map(i => `<div class="r"><span>${i.qty}× ${i.nama}</span><span>${rp(i.sub)}</span></div>`).join('')}
+    <hr>
+    <div class="r b"><span>Total</span><span>${rp(r.total)}</span></div>
+    <div class="r"><span>${r.metode}</span><span>${rp(r.bayar)}</span></div>
+    ${r.metode === 'Tunai' ? `<div class="r"><span>Kembalian</span><span>${rp(r.kembalian)}</span></div>` : ''}
+    </div>
+    <button class="go" id="done">Pesanan baru</button>`;
+}
+</script>
+</body>
+</html>
