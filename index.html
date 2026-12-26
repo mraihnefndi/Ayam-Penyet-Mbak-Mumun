@@ -250,7 +250,7 @@ const TOKO = {
   sub: 'by Soto Ayam Laa Pindo',
   alamat: 'Jl. Pramuka No. 10, RT.004/RW.017\nPengasinan, Rawalumbu, Kota Bekasi',
   web: 'ayam-penyet-mbak-mumun.vercel.app',
-  footer: 'Terima kasih udah mampir!\nPull up again soon.'
+  footer: 'Terima kasih udah mampir!'
 };
 // =================================================================
 
@@ -273,4 +273,690 @@ const formatDateLong = ymd => {
   });
 };
 const parseDate = v => {
-  if
+  if (v instanceof Date) return v;
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? new Date() : d;
+};
+const formatReceiptTime = v => parseDate(v).toLocaleString('id-ID', {
+  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+}).replace(/\./g, ':');
+const quickAmounts = t => [...new Set([t, 20000, 50000, 100000])]
+  .filter(v => v > 0 && v >= t)
+  .sort((a, b) => a - b);
+const cartTotal = () => Object.values(cart).reduce((s, i) => s + Number(i.m.harga) * i.q, 0);
+const editTotal = () => modal?.type === 'edit'
+  ? modal.items.reduce((s, i) => s + Number(i.harga) * i.q, 0)
+  : 0;
+const metodeClass = m => String(m || 'tunai').toLowerCase();
+
+let MENU = [], TABS = [], tab = 0, cart = {}, st = { n: 0, o: 0 };
+let started = false, view = 'pos', modal = null, toastTimer = null;
+let histDate = localDateStr(), histFilter = 'Semua', hist = [], histLoading = false, histErr = '';
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+// ----- Login -----
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  $('lerr').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({
+    email: $('email').value.trim(),
+    password: $('password').value
+  });
+  if (error) $('lerr').textContent = 'Email atau password salah';
+};
+$('logout').onclick = () => sb.auth.signOut();
+
+sb.auth.onAuthStateChange((_event, session) => {
+  if (session && !started) { started = true; start(); }
+  if (!session) { started = false; stop(); }
+});
+
+async function start() {
+  $('lock').classList.remove('on');
+  $('nav').hidden = false;
+  switchView('pos', false);
+  const [{ data: m, error: e1 }, { data: s, error: e2 }] = await Promise.all([
+    sb.from('menu').select('id, kategori, nama, harga').eq('aktif', true).order('urutan'),
+    sb.rpc('statistik_hari_ini')
+  ]);
+  if (e1) {
+    $('menu').innerHTML = `<p class="empty">Gagal memuat menu: ${esc(e1.message)}</p>`;
+  } else {
+    MENU = m || [];
+    TABS = [...new Set(MENU.map(x => x.kategori))];
+    tab = 0;
+    render();
+  }
+  if (!e2 && s) {
+    st = { n: Number(s.n || 0), o: Number(s.o || 0) };
+  }
+  renderStats();
+}
+
+function stop() {
+  cart = {};
+  modal = null;
+  MENU = [];
+  TABS = [];
+  hist = [];
+  histErr = '';
+  histFilter = 'Semua';
+  histDate = localDateStr();
+  view = 'pos';
+  $('printArea').innerHTML = '';
+  $('pay').classList.remove('on');
+  $('nav').hidden = true;
+  $('app').hidden = true;
+  $('historyView').hidden = true;
+  $('lock').classList.add('on');
+}
+
+async function loadStats() {
+  const { data: s, error } = await sb.rpc('statistik_hari_ini');
+  if (!error && s) {
+    st = { n: Number(s.n || 0), o: Number(s.o || 0) };
+    renderStats();
+  }
+}
+
+// ----- Navigasi -----
+function switchView(v, reloadHist = true) {
+  view = v;
+  $('nav').querySelectorAll('button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('app').hidden = v !== 'pos';
+  $('historyView').hidden = v !== 'hist';
+  if (v === 'hist' && reloadHist) {
+    $('histDate').value = histDate;
+    loadHistory();
+  }
+}
+
+$('nav').onclick = e => {
+  const b = e.target.closest('button[data-v]');
+  if (b) switchView(b.dataset.v);
+};
+
+// ----- Menu & keranjang -----
+function render() {
+  $('tabs').innerHTML = TABS.map((k, i) =>
+    `<button type="button" data-i="${i}" class="${i === tab ? 'on' : ''}">${esc(k)}</button>`
+  ).join('');
+  $('menu').innerHTML = MENU.filter(m => m.kategori === TABS[tab])
+    .map(m => `<button type="button" class="item" data-id="${esc(m.id)}"><b>${esc(m.nama)}</b><span class="pr">${rp(m.harga)}</span></button>`)
+    .join('');
+  const ids = Object.keys(cart);
+  $('lines').innerHTML = ids.length ? ids.map(id => {
+    const i = cart[id];
+    return `<div class="ln"><div><b>${esc(i.m.nama)}</b><small>${rp(i.m.harga)}</small></div>
+      <div class="qty"><button type="button" data-id="${esc(id)}" data-d="-1">−</button><span>${i.q}</span><button type="button" data-id="${esc(id)}" data-d="1">+</button></div>
+      <span class="sub">${rp(Number(i.m.harga) * i.q)}</span></div>`;
+  }).join('') : '<p class="empty">Belum ada pesanan. Ketuk menu di kiri untuk menambah.</p>';
+  const t = cartTotal();
+  $('total').textContent = rp(t);
+  $('bayar').textContent = 'Bayar ' + rp(t);
+  $('bayar').disabled = !ids.length;
+}
+
+function add(id) {
+  const m = MENU.find(x => String(x.id) === String(id));
+  if (!m) return;
+  const key = String(m.id);
+  (cart[key] ||= { m, q: 0 }).q++;
+  render();
+}
+function chg(id, d) {
+  const key = String(id);
+  if (!cart[key]) return;
+  cart[key].q += d;
+  if (cart[key].q <= 0) delete cart[key];
+  render();
+}
+
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = +b.dataset.i; render(); } };
+$('menu').onclick = e => { const b = e.target.closest('button'); if (b) add(b.dataset.id); };
+$('lines').onclick = e => { const b = e.target.closest('button'); if (b) chg(b.dataset.id, +b.dataset.d); };
+$('clear').onclick = () => { cart = {}; render(); };
+
+function renderStats() {
+  $('st').innerHTML = `<div><b>${st.n}</b><span>Transaksi hari ini</span></div><div><b>${rp(st.o)}</b><span>Omzet hari ini</span></div>`;
+}
+function tick() {
+  $('clock').textContent = new Date().toLocaleString('id-ID', {
+    weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'
+  });
+}
+tick();
+setInterval(tick, 30000);
+
+// ----- Riwayat per hari -----
+function normalizeTx(row) {
+  const total = Number(row.total || 0);
+  const metode = row.metode || 'Tunai';
+  const bayar = Number(row.bayar ?? total);
+  const kembalian = Number(row.kembalian ?? (metode === 'Tunai' ? Math.max(0, bayar - total) : 0));
+  const rawItems = Array.isArray(row.items) ? row.items : [];
+  const items = rawItems.map(it => {
+    const qty = Number(it.qty || 0);
+    const sub = Number(it.sub ?? it.subtotal ?? 0);
+    const harga = Number(it.harga ?? (qty > 0 ? Math.round(sub / qty) : 0));
+    return {
+      id: it.id ?? it.menu_id ?? '',
+      nama: it.nama || 'Menu',
+      harga,
+      qty,
+      sub: sub || harga * qty
+    };
+  });
+  return {
+    id: row.id,
+    tgl: parseDate(row.tgl || row.created_at),
+    metode,
+    total,
+    bayar,
+    kembalian,
+    items
+  };
+}
+
+async function loadHistory() {
+  histLoading = true;
+  histErr = '';
+  renderHistory();
+  const { data, error } = await sb.rpc('riwayat_transaksi', { p_tanggal: histDate });
+  histLoading = false;
+  if (error) {
+    hist = [];
+    histErr = error.message;
+  } else {
+    hist = (Array.isArray(data) ? data : []).map(normalizeTx);
+  }
+  renderHistory();
+}
+
+function renderHistory() {
+  const today = localDateStr();
+  $('histDate').value = histDate;
+  $('histDate').max = today;
+  $('histLabel').textContent = formatDateLong(histDate) + (histDate === today ? ' (Hari ini)' : '');
+  $('nextDay').disabled = histDate >= today;
+  $('todayBtn').disabled = histDate === today;
+
+  const omzet = hist.reduce((s, t) => s + t.total, 0);
+  const sumMetode = m => hist.filter(t => t.metode === m).reduce((s, t) => s + t.total, 0);
+  $('histSum').innerHTML = `
+    <div class="hcard"><b>${hist.length}</b><span>Total transaksi</span></div>
+    <div class="hcard"><b>${rp(omzet)}</b><span>Total omzet</span></div>
+    <div class="hcard"><b>${rp(sumMetode('Tunai'))}</b><span>Tunai</span></div>
+    <div class="hcard"><b>${rp(sumMetode('QRIS'))}</b><span>QRIS</span></div>
+    <div class="hcard"><b>${rp(sumMetode('Transfer'))}</b><span>Transfer</span></div>`;
+
+  const shown = histFilter === 'Semua' ? hist : hist.filter(t => t.metode === histFilter);
+  $('histFilters').innerHTML = ['Semua', 'Tunai', 'QRIS', 'Transfer']
+    .map(f => `<button type="button" data-f="${f}" class="${f === histFilter ? 'on' : ''}">${f}</button>`)
+    .join('') + `<span class="hcount">Menampilkan ${shown.length} dari ${hist.length}</span>`;
+
+  if (histLoading) {
+    $('histList').innerHTML = '<p class="empty">Memuat riwayat…</p>';
+    return;
+  }
+  if (histErr) {
+    $('histList').innerHTML = `<p class="empty">Gagal memuat riwayat: ${esc(histErr)}<br>
+      <button type="button" class="btn-sm" id="histRetry" style="margin-top:10px">Coba lagi</button></p>`;
+    return;
+  }
+  if (!shown.length) {
+    $('histList').innerHTML = `<p class="empty">${hist.length ? 'Tidak ada transaksi dengan metode ' + esc(histFilter) + '.' : 'Belum ada transaksi di tanggal ini.'}</p>`;
+    return;
+  }
+  $('histList').innerHTML = `<div class="hlist">${shown.map(tx => `
+    <article class="tx">
+      <div class="tx-top">
+        <div>
+          <span class="tx-id">No. ${esc(tx.id)}</span>
+          <span class="tx-time"> · ${tx.tgl.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
+        </div>
+        <span class="badge ${esc(metodeClass(tx.metode))}">${esc(tx.metode)}</span>
+      </div>
+      <div class="tx-items">
+        ${tx.items.map(i => `<div><span>${i.qty}× ${esc(i.nama)}</span><span>${rp(i.sub)}</span></div>`).join('') || '<div><span>Tanpa detail item</span><span></span></div>'}
+      </div>
+      ${tx.metode === 'Tunai' ? `<div class="tx-pay">Bayar ${rp(tx.bayar)} · Kembalian ${rp(tx.kembalian)}</div>` : ''}
+      <div class="tx-foot">
+        <span class="tx-tot">${rp(tx.total)}</span>
+        <div class="tx-acts">
+          <button type="button" class="btn-sm" data-act="receipt" data-id="${esc(tx.id)}">Struk</button>
+          <button type="button" class="btn-sm print" data-act="print" data-id="${esc(tx.id)}">Cetak</button>
+          <button type="button" class="btn-sm edit" data-act="edit" data-id="${esc(tx.id)}">Edit</button>
+          <button type="button" class="btn-sm del" data-act="delete" data-id="${esc(tx.id)}">Hapus</button>
+        </div>
+      </div>
+    </article>`).join('')}</div>`;
+}
+
+$('prevDay').onclick = () => { histDate = shiftDate(histDate, -1); loadHistory(); };
+$('nextDay').onclick = () => {
+  const next = shiftDate(histDate, 1);
+  const today = localDateStr();
+  histDate = next > today ? today : next;
+  loadHistory();
+};
+$('todayBtn').onclick = () => { histDate = localDateStr(); loadHistory(); };
+$('histDate').onchange = e => {
+  if (!e.target.value) return;
+  const today = localDateStr();
+  histDate = e.target.value > today ? today : e.target.value;
+  loadHistory();
+};
+$('histFilters').onclick = e => {
+  const b = e.target.closest('button[data-f]');
+  if (b) { histFilter = b.dataset.f; renderHistory(); }
+};
+$('histList').onclick = e => {
+  if (e.target.id === 'histRetry') { loadHistory(); return; }
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const tx = hist.find(t => String(t.id) === String(b.dataset.id));
+  if (!tx) return;
+  if (b.dataset.act === 'receipt') openReceipt(tx);
+  else if (b.dataset.act === 'print') printReceipt(tx, true);
+  else if (b.dataset.act === 'edit') openEdit(tx);
+  else if (b.dataset.act === 'delete') openDelete(tx);
+};
+
+// ----- Modal: Bayar, Struk, Edit, Hapus -----
+$('bayar').onclick = () => {
+  modal = { type: 'pay', metode: 'Tunai', received: 0, busy: false, err: '', receipt: null };
+  $('pay').classList.add('on');
+  renderModal();
+};
+
+function openReceipt(tx) {
+  modal = { type: 'receipt', receipt: tx };
+  $('pay').classList.add('on');
+  renderModal();
+}
+
+function openEdit(tx) {
+  modal = {
+    type: 'edit',
+    id: tx.id,
+    tgl: tx.tgl,
+    items: tx.items.map(i => ({ id: i.id, nama: i.nama, harga: i.harga, q: i.qty })),
+    metode: tx.metode,
+    received: tx.metode === 'Tunai' ? tx.bayar : 0,
+    selMenuId: MENU[0] ? String(MENU[0].id) : '',
+    busy: false,
+    err: ''
+  };
+  $('pay').classList.add('on');
+  renderModal();
+}
+
+function openDelete(tx) {
+  modal = { type: 'delete', tx, busy: false, err: '' };
+  $('pay').classList.add('on');
+  renderModal();
+}
+
+function closeModal() {
+  modal = null;
+  $('sheet').classList.remove('wide');
+  $('pay').classList.remove('on');
+}
+
+function renderModal() {
+  if (!modal) return;
+  $('sheet').classList.toggle('wide', modal.type === 'edit');
+
+  if (modal.type === 'receipt') {
+    $('sheet').innerHTML = receiptHtml(modal.receipt, 'Detail struk', 'Tutup', true);
+    return;
+  }
+
+  if (modal.type === 'pay') {
+    if (modal.receipt) {
+      $('sheet').innerHTML = receiptHtml(modal.receipt, 'Pembayaran berhasil', 'Pesanan baru', false);
+      return;
+    }
+    const t = cartTotal();
+    const q = quickAmounts(t);
+    $('sheet').innerHTML = `
+      <p class="big">${rp(t)}</p>
+      <div class="seg">${['Tunai', 'QRIS', 'Transfer'].map(m =>
+        `<button type="button" data-m="${m}" class="${m === modal.metode ? 'on' : ''}" ${modal.busy ? 'disabled' : ''}>${m}</button>`
+      ).join('')}</div>
+      ${modal.metode === 'Tunai' ? `
+        <label>Uang diterima<input id="rcv" type="number" min="0" inputmode="numeric" value="${modal.received || ''}" ${modal.busy ? 'disabled' : ''}></label>
+        <div class="quick">${q.map(v => `<button type="button" data-q="${v}" ${modal.busy ? 'disabled' : ''}>${v === t ? 'Uang pas' : rp(v)}</button>`).join('')}</div>
+        <p class="chg" id="chg"></p>` : ''}
+      <p class="perr">${esc(modal.err)}</p>
+      <button type="button" class="go" id="ok">Selesaikan pembayaran</button>
+      <button type="button" class="ghost block" id="cancel" ${modal.busy ? 'disabled' : ''}>Batal</button>`;
+    updatePay();
+    return;
+  }
+
+  if (modal.type === 'edit') {
+    const t = editTotal();
+    const q = quickAmounts(t);
+    $('sheet').innerHTML = `
+      <h2>Edit No. ${esc(modal.id)}</h2>
+      <p class="hdate-label">${modal.tgl.toLocaleString('id-ID')}</p>
+      <div class="ed-box">
+        ${modal.items.length ? modal.items.map((i, idx) => `
+          <div class="ln">
+            <div><b>${esc(i.nama)}</b><small>${rp(i.harga)}</small></div>
+            <div class="qty">
+              <button type="button" data-ei="${idx}" data-ed="-1" ${modal.busy ? 'disabled' : ''}>−</button>
+              <span>${i.q}</span>
+              <button type="button" data-ei="${idx}" data-ed="1" ${modal.busy ? 'disabled' : ''}>+</button>
+            </div>
+            <span class="sub">${rp(Number(i.harga) * i.q)}</span>
+          </div>`).join('') : '<p class="empty">Minimal harus ada 1 item.</p>'}
+      </div>
+      ${MENU.length ? `
+        <label>Tambah menu</label>
+        <div class="add-row">
+          <select id="edMenu" ${modal.busy ? 'disabled' : ''}>
+            ${MENU.map(m => `<option value="${esc(m.id)}" ${String(m.id) === String(modal.selMenuId) ? 'selected' : ''}>${esc(m.nama)} (${rp(m.harga)})</option>`).join('')}
+          </select>
+          <button type="button" class="btn-add" id="edAdd" ${modal.busy ? 'disabled' : ''}>+ Tambah</button>
+        </div>` : ''}
+      <div class="tot" style="margin:10px 0 6px"><span>Total baru</span><span id="edTot">${rp(t)}</span></div>
+      <div class="seg">${['Tunai', 'QRIS', 'Transfer'].map(m =>
+        `<button type="button" data-em="${m}" class="${m === modal.metode ? 'on' : ''}" ${modal.busy ? 'disabled' : ''}>${m}</button>`
+      ).join('')}</div>
+      ${modal.metode === 'Tunai' ? `
+        <label>Uang diterima<input id="edRcv" type="number" min="0" inputmode="numeric" value="${modal.received || ''}" ${modal.busy ? 'disabled' : ''}></label>
+        <div class="quick">${q.map(v => `<button type="button" data-eq="${v}" ${modal.busy ? 'disabled' : ''}>${v === t ? 'Uang pas' : rp(v)}</button>`).join('')}</div>
+        <p class="chg" id="edChg"></p>` : ''}
+      <p class="perr">${esc(modal.err)}</p>
+      <button type="button" class="go" id="edSave">Simpan perubahan</button>
+      <button type="button" class="ghost block" id="cancel" ${modal.busy ? 'disabled' : ''}>Batal</button>`;
+    updateEdit();
+    return;
+  }
+
+  if (modal.type === 'delete') {
+    const tx = modal.tx;
+    $('sheet').innerHTML = `
+      <h2>Hapus transaksi?</h2>
+      <div class="rc">
+        <h4>No. ${esc(tx.id)}</h4>
+        <p class="ct">${tx.tgl.toLocaleString('id-ID')} · ${esc(tx.metode)}</p>
+        ${tx.items.map(i => `<div class="r"><span>${i.qty}× ${esc(i.nama)}</span><span>${rp(i.sub)}</span></div>`).join('')}
+        <hr>
+        <div class="r b"><span>Total</span><span>${rp(tx.total)}</span></div>
+      </div>
+      <p class="perr">${esc(modal.err)}</p>
+      <button type="button" class="go danger" id="delYes" ${modal.busy ? 'disabled' : ''}>${modal.busy ? 'Menghapus…' : 'Ya, hapus'}</button>
+      <button type="button" class="ghost block" id="cancel" ${modal.busy ? 'disabled' : ''}>Batal</button>`;
+  }
+}
+
+function updatePay() {
+  const ok = $('ok');
+  if (!ok || !modal || modal.type !== 'pay') return;
+  const t = cartTotal();
+  if (modal.metode === 'Tunai') {
+    $('chg').textContent = modal.received >= t ? 'Kembalian ' + rp(modal.received - t) : 'Kurang ' + rp(t - modal.received);
+    ok.disabled = modal.received < t;
+  } else ok.disabled = false;
+  if (modal.busy) ok.disabled = true;
+  ok.textContent = modal.busy ? 'Menyimpan…' : 'Selesaikan pembayaran';
+}
+
+function updateEdit() {
+  const save = $('edSave');
+  if (!save || !modal || modal.type !== 'edit') return;
+  const t = editTotal();
+  if ($('edTot')) $('edTot').textContent = rp(t);
+  let invalid = !modal.items.length;
+  if (modal.metode === 'Tunai' && $('edChg')) {
+    $('edChg').textContent = modal.received >= t ? 'Kembalian ' + rp(modal.received - t) : 'Kurang ' + rp(t - modal.received);
+    if (modal.received < t) invalid = true;
+  }
+  save.disabled = invalid || modal.busy;
+  save.textContent = modal.busy ? 'Menyimpan…' : 'Simpan perubahan';
+}
+
+$('sheet').addEventListener('input', e => {
+  if (!modal) return;
+  if (e.target.id === 'rcv' && modal.type === 'pay') {
+    modal.received = Math.max(0, +e.target.value || 0);
+    updatePay();
+  } else if (e.target.id === 'edRcv' && modal.type === 'edit') {
+    modal.received = Math.max(0, +e.target.value || 0);
+    updateEdit();
+  }
+});
+
+$('sheet').addEventListener('change', e => {
+  if (e.target.id === 'edMenu' && modal?.type === 'edit') {
+    modal.selMenuId = e.target.value;
+  }
+});
+
+$('sheet').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !modal) return;
+
+  if (b.id === 'done') { closeModal(); return; }
+  if (b.id === 'cancel') { if (!modal.busy) closeModal(); return; }
+  if (b.id === 'printBtn' && modal.receipt) {
+    printReceipt(modal.receipt, modal.type === 'receipt');
+    return;
+  }
+
+  if (modal.type === 'pay') {
+    if (b.dataset.m) { modal.metode = b.dataset.m; modal.received = 0; renderModal(); }
+    else if (b.dataset.q) { modal.received = +b.dataset.q; renderModal(); }
+    else if (b.id === 'ok') finishPay();
+  } else if (modal.type === 'edit') {
+    if (b.dataset.ei !== undefined) {
+      const idx = +b.dataset.ei;
+      modal.items[idx].q += +b.dataset.ed;
+      if (modal.items[idx].q <= 0) modal.items.splice(idx, 1);
+      modal.err = '';
+      renderModal();
+    } else if (b.id === 'edAdd') {
+      const m = MENU.find(x => String(x.id) === String(modal.selMenuId));
+      if (!m) return;
+      const ex = modal.items.find(i => String(i.id) === String(m.id));
+      if (ex) ex.q++;
+      else modal.items.push({ id: m.id, nama: m.nama, harga: Number(m.harga), q: 1 });
+      modal.err = '';
+      renderModal();
+    } else if (b.dataset.em) {
+      modal.metode = b.dataset.em;
+      if (modal.metode !== 'Tunai') modal.received = 0;
+      renderModal();
+    } else if (b.dataset.eq) {
+      modal.received = +b.dataset.eq;
+      renderModal();
+    } else if (b.id === 'edSave') {
+      saveEdit();
+    }
+  } else if (modal.type === 'delete' && b.id === 'delYes') {
+    confirmDelete();
+  }
+});
+
+async function finishPay() {
+  modal.busy = true;
+  updatePay();
+  const lines = Object.entries(cart).map(([id, i]) => ({ id, qty: i.q }));
+  const items = Object.values(cart).map(i => ({
+    nama: i.m.nama,
+    harga: Number(i.m.harga),
+    qty: i.q,
+    sub: Number(i.m.harga) * i.q
+  }));
+  const metode = modal.metode;
+  const { data, error } = await sb.rpc('buat_transaksi', {
+    p_metode: metode,
+    p_bayar: modal.received,
+    p_items: lines
+  });
+  modal.busy = false;
+  if (error) { modal.err = error.message; renderModal(); return; }
+
+  st = { n: st.n + 1, o: st.o + Number(data.total || 0) };
+  renderStats();
+  cart = {};
+  render();
+  modal.err = '';
+  modal.receipt = { ...data, metode, items, tgl: new Date() };
+  renderModal();
+}
+
+async function saveEdit() {
+  const t = editTotal();
+  if (!modal.items.length) return;
+  if (!modal.items.every(i => i.id !== null && i.id !== undefined && i.id !== '')) {
+    modal.err = 'Ada item tanpa ID menu. Pastikan riwayat_transaksi mengembalikan id/menu_id.';
+    renderModal();
+    return;
+  }
+  modal.busy = true;
+  modal.err = '';
+  updateEdit();
+  const lines = modal.items.map(i => ({ id: i.id, qty: i.q }));
+  const pBayar = modal.metode === 'Tunai' ? modal.received : t;
+  const { error } = await sb.rpc('edit_transaksi', {
+    p_id: modal.id,
+    p_metode: modal.metode,
+    p_bayar: pBayar,
+    p_items: lines
+  });
+  if (error) {
+    modal.busy = false;
+    modal.err = error.message;
+    renderModal();
+    return;
+  }
+  closeModal();
+  toast('Transaksi berhasil diperbarui');
+  await Promise.all([loadStats(), loadHistory()]);
+}
+
+async function confirmDelete() {
+  modal.busy = true;
+  modal.err = '';
+  renderModal();
+  const { error } = await sb.rpc('hapus_transaksi', { p_id: modal.tx.id });
+  if (error) {
+    modal.busy = false;
+    modal.err = error.message;
+    renderModal();
+    return;
+  }
+  closeModal();
+  toast('Transaksi berhasil dihapus');
+  await Promise.all([loadStats(), loadHistory()]);
+}
+
+function receiptHtml(r, title, btnText, isReprint = false) {
+  return `<h2>${esc(title)}</h2>
+    <div class="rc"><h4>Ayam Penyet Mbak Mumun</h4>
+    <p class="ct">${parseDate(r.tgl).toLocaleString('id-ID')}<br>No. ${esc(r.id)}${isReprint ? '<br><b>(Riwayat)</b>' : ''}</p>
+    ${r.items.map(i => `<div class="r"><span>${i.qty}× ${esc(i.nama)}</span><span>${rp(i.sub)}</span></div>`).join('')}
+    <hr>
+    <div class="r b"><span>Total</span><span>${rp(r.total)}</span></div>
+    <div class="r"><span>${esc(r.metode)}</span><span>${rp(r.bayar)}</span></div>
+    ${r.metode === 'Tunai' ? `<div class="r"><span>Kembalian</span><span>${rp(r.kembalian)}</span></div>` : ''}
+    </div>
+    <button type="button" class="go alt" id="printBtn">${isReprint ? 'Cetak ulang struk' : 'Cetak struk'}</button>
+    <button type="button" class="go" id="done">${esc(btnText)}</button>`;
+}
+
+// ----- Cetak Struk Thermal 58mm -----
+function buildThermalHtml(r, isReprint = false) {
+  const total = Number(r.total || 0);
+  const metode = r.metode || 'Tunai';
+  const bayar = Number(r.bayar ?? total);
+  const kembalian = Number(r.kembalian ?? (metode === 'Tunai' ? Math.max(0, bayar - total) : 0));
+
+  const htmlItems = (r.items || []).map(it => {
+    const qty = Number(it.qty || 0);
+    const sub = Number(it.sub ?? it.subtotal ?? 0);
+    const harga = Number(it.harga ?? (qty > 0 ? Math.round(sub / qty) : 0));
+    return `
+      <div class="p-name">${esc(it.nama || 'Menu')}</div>
+      <div class="p-row">
+        <span>${qty} x ${rp(harga)}</span>
+        <span class="p-right">${rp(sub || harga * qty)}</span>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="p-center">
+      <div class="p-title">${esc(TOKO.nama)}</div>
+      <div class="p-sm">${esc(TOKO.sub)}</div>
+      <div class="p-sm">${esc(TOKO.alamat).replace(/\n/g, '<br>')}</div>
+      ${isReprint ? '<div class="p-badge">CETAK ULANG</div>' : ''}
+    </div>
+
+    <div class="p-line"></div>
+
+    <div class="p-row p-sm">
+      <span>Tgl</span>
+      <span class="p-right">${esc(formatReceiptTime(r.tgl))}</span>
+    </div>
+    <div class="p-row p-sm">
+      <span>No.</span>
+      <span class="p-right">${esc(r.id)}</span>
+    </div>
+    <div class="p-row p-sm">
+      <span>Bayar</span>
+      <span class="p-right">${esc(metode)}</span>
+    </div>
+
+    <div class="p-line"></div>
+
+    ${htmlItems || '<div class="p-sm">(Detail item tidak tersedia)</div>'}
+
+    <div class="p-line"></div>
+
+    <div class="p-row p-bold">
+      <span>TOTAL</span>
+      <span class="p-right">${rp(total)}</span>
+    </div>
+    <div class="p-row">
+      <span>${esc(metode)}</span>
+      <span class="p-right">${rp(bayar)}</span>
+    </div>
+    ${metode === 'Tunai' ? `
+      <div class="p-row">
+        <span>Kembalian</span>
+        <span class="p-right">${rp(kembalian)}</span>
+      </div>` : ''}
+
+    <div class="p-line"></div>
+
+    <div class="p-center p-sm">
+      ${esc(TOKO.footer).replace(/\n/g, '<br>')}<br>
+      ${esc(TOKO.web)}
+    </div>
+  `;
+}
+
+function printReceipt(r, isReprint = false) {
+  const area = $('printArea');
+  if (!area || !r) return;
+  area.innerHTML = buildThermalHtml(r, isReprint);
+  setTimeout(() => {
+    window.print();
+  }, 100);
+}
+</script>
+</body>
+</html>
+
