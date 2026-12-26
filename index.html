@@ -74,6 +74,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:8px 0}
 .go{width:100%;font:400 20px var(--display);background:var(--red);color:var(--light);border:0;border-bottom:4px solid var(--sambal);
   border-radius:14px;padding:12px;cursor:pointer;margin-top:8px}
 .go:disabled{opacity:.45;cursor:not-allowed}
+.go.alt{background:var(--orange);color:var(--light);border-bottom-color:var(--sambal)}
 .go.danger{background:#B71C1C;border-bottom-color:#6D0E0E}
 
 /* Riwayat */
@@ -114,6 +115,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:8px 0}
 .tx-acts{display:flex;gap:6px;flex-wrap:wrap}
 .btn-sm{font:800 13px var(--body);border-radius:8px;padding:7px 12px;min-height:36px;cursor:pointer;border:2px solid var(--sambal);
   background:var(--cream);color:var(--sambal)}
+.btn-sm.print{background:var(--ink);color:var(--light);border-color:var(--ink)}
 .btn-sm.edit{background:var(--orange);color:var(--light)}
 .btn-sm.del{background:#fff;color:#B71C1C;border-color:#B71C1C}
 
@@ -150,6 +152,26 @@ hr{border:0;border-top:2px dashed var(--line);margin:8px 0}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
   background:var(--ink);color:var(--light);border:2px solid var(--orange);border-radius:999px;
   padding:10px 18px;font:800 14px var(--body);z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap}
+
+/* Cetak struk thermal 58mm */
+#printArea{display:none}
+@page{size:58mm auto;margin:0}
+@media print{
+  html,body{width:58mm!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important;color:#000!important}
+  body > *:not(#printArea){display:none!important}
+  #printArea{display:block!important;width:48mm;margin:0 auto;padding:2mm 1mm 6mm;box-sizing:border-box;
+    font-family:'Courier New',Courier,monospace;font-size:10.5px;line-height:1.3;color:#000!important;background:#fff!important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .p-center{text-align:center}
+  .p-bold{font-weight:700}
+  .p-sm{font-size:9.5px}
+  .p-title{font-size:13px;font-weight:700;letter-spacing:.3px}
+  .p-line{border-top:1px dashed #000;margin:4px 0}
+  .p-row{display:flex;justify-content:space-between;align-items:flex-start;gap:3px;margin:1px 0}
+  .p-name{word-break:break-word}
+  .p-right{text-align:right;white-space:nowrap}
+  .p-badge{display:inline-block;border:1px dashed #000;padding:1px 4px;margin:3px 0;font-size:10px;font-weight:700}
+}
 </style>
 </head>
 <body>
@@ -211,6 +233,9 @@ hr{border:0;border-top:2px dashed var(--line);margin:8px 0}
 <div class="pay" id="pay"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast" hidden></div>
 
+<!-- Wadah cetak struk thermal (wajib langsung di bawah <body>) -->
+<div id="printArea"></div>
+
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
 
@@ -218,6 +243,16 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = 'https://gfiaornifydpwkmcyocs.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_YGECGPcPz9HpoCjaDzIv9g_WZWcGN4z';
 // ====================================================================
+
+// ===== INFO HEADER & FOOTER STRUK (ubah di sini kalau perlu) =====
+const TOKO = {
+  nama: 'AYAM PENYET MBAK MUMUN',
+  sub: 'by Soto Ayam Laa Pindo',
+  alamat: 'Jl. Pramuka No. 10, RT.004/RW.017\nPengasinan, Rawalumbu, Kota Bekasi',
+  web: 'ayam-penyet-mbak-mumun.vercel.app',
+  footer: 'Terima kasih udah mampir!\nPull up again soon.'
+};
+// =================================================================
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
@@ -242,6 +277,9 @@ const parseDate = v => {
   const d = new Date(v);
   return isNaN(d.getTime()) ? new Date() : d;
 };
+const formatReceiptTime = v => parseDate(v).toLocaleString('id-ID', {
+  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+}).replace(/\./g, ':');
 const quickAmounts = t => [...new Set([t, 20000, 50000, 100000])]
   .filter(v => v > 0 && v >= t)
   .sort((a, b) => a - b);
@@ -312,6 +350,7 @@ function stop() {
   histFilter = 'Semua';
   histDate = localDateStr();
   view = 'pos';
+  $('printArea').innerHTML = '';
   $('pay').classList.remove('on');
   $('nav').hidden = true;
   $('app').hidden = true;
@@ -493,6 +532,7 @@ function renderHistory() {
         <span class="tx-tot">${rp(tx.total)}</span>
         <div class="tx-acts">
           <button type="button" class="btn-sm" data-act="receipt" data-id="${esc(tx.id)}">Struk</button>
+          <button type="button" class="btn-sm print" data-act="print" data-id="${esc(tx.id)}">Cetak</button>
           <button type="button" class="btn-sm edit" data-act="edit" data-id="${esc(tx.id)}">Edit</button>
           <button type="button" class="btn-sm del" data-act="delete" data-id="${esc(tx.id)}">Hapus</button>
         </div>
@@ -525,6 +565,7 @@ $('histList').onclick = e => {
   const tx = hist.find(t => String(t.id) === String(b.dataset.id));
   if (!tx) return;
   if (b.dataset.act === 'receipt') openReceipt(tx);
+  else if (b.dataset.act === 'print') printReceipt(tx, true);
   else if (b.dataset.act === 'edit') openEdit(tx);
   else if (b.dataset.act === 'delete') openDelete(tx);
 };
@@ -575,13 +616,13 @@ function renderModal() {
   $('sheet').classList.toggle('wide', modal.type === 'edit');
 
   if (modal.type === 'receipt') {
-    $('sheet').innerHTML = receiptHtml(modal.receipt, 'Detail struk', 'Tutup');
+    $('sheet').innerHTML = receiptHtml(modal.receipt, 'Detail struk', 'Tutup', true);
     return;
   }
 
   if (modal.type === 'pay') {
     if (modal.receipt) {
-      $('sheet').innerHTML = receiptHtml(modal.receipt, 'Pembayaran berhasil', 'Pesanan baru');
+      $('sheet').innerHTML = receiptHtml(modal.receipt, 'Pembayaran berhasil', 'Pesanan baru', false);
       return;
     }
     const t = cartTotal();
@@ -709,6 +750,10 @@ $('sheet').addEventListener('click', e => {
 
   if (b.id === 'done') { closeModal(); return; }
   if (b.id === 'cancel') { if (!modal.busy) closeModal(); return; }
+  if (b.id === 'printBtn' && modal.receipt) {
+    printReceipt(modal.receipt, modal.type === 'receipt');
+    return;
+  }
 
   if (modal.type === 'pay') {
     if (b.dataset.m) { modal.metode = b.dataset.m; modal.received = 0; renderModal(); }
@@ -748,7 +793,12 @@ async function finishPay() {
   modal.busy = true;
   updatePay();
   const lines = Object.entries(cart).map(([id, i]) => ({ id, qty: i.q }));
-  const items = Object.values(cart).map(i => ({ nama: i.m.nama, qty: i.q, sub: Number(i.m.harga) * i.q }));
+  const items = Object.values(cart).map(i => ({
+    nama: i.m.nama,
+    harga: Number(i.m.harga),
+    qty: i.q,
+    sub: Number(i.m.harga) * i.q
+  }));
   const metode = modal.metode;
   const { data, error } = await sb.rpc('buat_transaksi', {
     p_metode: metode,
@@ -813,17 +863,98 @@ async function confirmDelete() {
   await Promise.all([loadStats(), loadHistory()]);
 }
 
-function receiptHtml(r, title, btnText) {
+function receiptHtml(r, title, btnText, isReprint = false) {
   return `<h2>${esc(title)}</h2>
     <div class="rc"><h4>Ayam Penyet Mbak Mumun</h4>
-    <p class="ct">${parseDate(r.tgl).toLocaleString('id-ID')}<br>No. ${esc(r.id)}</p>
+    <p class="ct">${parseDate(r.tgl).toLocaleString('id-ID')}<br>No. ${esc(r.id)}${isReprint ? '<br><b>(Riwayat)</b>' : ''}</p>
     ${r.items.map(i => `<div class="r"><span>${i.qty}× ${esc(i.nama)}</span><span>${rp(i.sub)}</span></div>`).join('')}
     <hr>
     <div class="r b"><span>Total</span><span>${rp(r.total)}</span></div>
     <div class="r"><span>${esc(r.metode)}</span><span>${rp(r.bayar)}</span></div>
     ${r.metode === 'Tunai' ? `<div class="r"><span>Kembalian</span><span>${rp(r.kembalian)}</span></div>` : ''}
     </div>
+    <button type="button" class="go alt" id="printBtn">${isReprint ? 'Cetak ulang struk' : 'Cetak struk'}</button>
     <button type="button" class="go" id="done">${esc(btnText)}</button>`;
+}
+
+// ----- Cetak Struk Thermal 58mm -----
+function buildThermalHtml(r, isReprint = false) {
+  const total = Number(r.total || 0);
+  const metode = r.metode || 'Tunai';
+  const bayar = Number(r.bayar ?? total);
+  const kembalian = Number(r.kembalian ?? (metode === 'Tunai' ? Math.max(0, bayar - total) : 0));
+
+  const htmlItems = (r.items || []).map(it => {
+    const qty = Number(it.qty || 0);
+    const sub = Number(it.sub ?? it.subtotal ?? 0);
+    const harga = Number(it.harga ?? (qty > 0 ? Math.round(sub / qty) : 0));
+    return `
+      <div class="p-name">${esc(it.nama || 'Menu')}</div>
+      <div class="p-row">
+        <span>${qty} x ${rp(harga)}</span>
+        <span class="p-right">${rp(sub || harga * qty)}</span>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="p-center">
+      <div class="p-title">${esc(TOKO.nama)}</div>
+      <div class="p-sm">${esc(TOKO.sub)}</div>
+      <div class="p-sm">${esc(TOKO.alamat).replace(/\n/g, '<br>')}</div>
+      ${isReprint ? '<div class="p-badge">CETAK ULANG</div>' : ''}
+    </div>
+
+    <div class="p-line"></div>
+
+    <div class="p-row p-sm">
+      <span>Tgl</span>
+      <span class="p-right">${esc(formatReceiptTime(r.tgl))}</span>
+    </div>
+    <div class="p-row p-sm">
+      <span>No.</span>
+      <span class="p-right">${esc(r.id)}</span>
+    </div>
+    <div class="p-row p-sm">
+      <span>Bayar</span>
+      <span class="p-right">${esc(metode)}</span>
+    </div>
+
+    <div class="p-line"></div>
+
+    ${htmlItems || '<div class="p-sm">(Detail item tidak tersedia)</div>'}
+
+    <div class="p-line"></div>
+
+    <div class="p-row p-bold">
+      <span>TOTAL</span>
+      <span class="p-right">${rp(total)}</span>
+    </div>
+    <div class="p-row">
+      <span>${esc(metode)}</span>
+      <span class="p-right">${rp(bayar)}</span>
+    </div>
+    ${metode === 'Tunai' ? `
+      <div class="p-row">
+        <span>Kembalian</span>
+        <span class="p-right">${rp(kembalian)}</span>
+      </div>` : ''}
+
+    <div class="p-line"></div>
+
+    <div class="p-center p-sm">
+      ${esc(TOKO.footer).replace(/\n/g, '<br>')}<br>
+      ${esc(TOKO.web)}
+    </div>
+  `;
+}
+
+function printReceipt(r, isReprint = false) {
+  const area = $('printArea');
+  if (!area || !r) return;
+  area.innerHTML = buildThermalHtml(r, isReprint);
+  setTimeout(() => {
+    window.print();
+  }, 100);
 }
 </script>
 </body>
